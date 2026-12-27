@@ -2,12 +2,13 @@
 
 Generate natural Bangla voice from a script using your own Gemini API key — with matching subtitles.
 
+**Live site: https://foysalahmmedsadin.github.io/voicegenbd/**
+
 ## Features
 
 - 30 prebuilt voice characters (male & female), each with an instant built-in preview sample — no API key needed to listen
 - 8 voice modes: Normal, Enthusiastic, Calm, Serious, Documentary, Mystery, Horror Story, Storytelling
 - 4 speeds: Slow, Normal, Slightly Fast, Fast
-- AI spelling & pronunciation fix for Bangla scripts
 - Download audio (MP3/WAV) and subtitle (SRT/TXT) with the same file name — separately or together as ZIP
 - Clone your own voice with in-browser microphone recording (with consent recording)
 - Voice Editor: record or upload and clean noise in the browser, then download or send to clone
@@ -15,7 +16,7 @@ Generate natural Bangla voice from a script using your own Gemini API key — wi
 
 ## How to use
 
-1. Open the live site (GitHub Pages link in the repo description).
+1. Open the live site: https://foysalahmmedsadin.github.io/voicegenbd/
 2. Go to **Settings & Guide** and paste your own Gemini API key. It is saved only in your browser (localStorage) — never sent anywhere except Google's Gemini API.
 3. Write your Bangla script, pick a voice, mode and speed, and press **Generate**.
 4. Rename the output and download the audio and subtitle.
