@@ -1239,6 +1239,7 @@ async function generateVoice(){
   }
  }
 }
+let outputSeekResumeUntil=0; /* after a seek that started while playing, resume if the browser paused mid-seek */
 function setOutputPlayUI(){
  const btn=$("playBtn"),audio=$("outputAudio");if(!btn||!audio)return;
  const playing=!audio.paused&&!audio.ended;
@@ -1253,7 +1254,7 @@ function renderOutput(){
  const blob=encodeWav(o.samples,o.sampleRate);
  if(state.outputUrl)URL.revokeObjectURL(state.outputUrl);
  state.outputUrl=URL.createObjectURL(blob);
- const audio=$("outputAudio");try{audio.pause()}catch(e){}audio.src=state.outputUrl;
+ const audio=$("outputAudio");outputSeekResumeUntil=0;try{audio.pause()}catch(e){}audio.src=state.outputUrl;
  $("playBtn").disabled=false;setOutputPlayUI();
  $("timeTotal").textContent=fmtTime(o.duration);$("timeNow").textContent="00:00";
  const seekBarEl=$("seekBar");seekBarEl.disabled=false;seekBarEl.value=0;seekBarEl.style.setProperty("--fill","0%");
@@ -1747,6 +1748,7 @@ function deleteCloneRecording(kind){
 let editorObjectUrl=null;
 let editorPlaySide=null; /* "before" | "after" | null — which side is loaded in editorAudio */
 let editorSeekDragging=false;
+let editorSeekResumeUntil=0; /* same resume-after-seek guard as the output player */
 function editorSideData(side){return side==="before"?state.editorBefore:state.editorAfter}
 function editorSideLabel(side){return side==="before"?"Before":"After"}
 function updateEditorPlayUI(){
@@ -1778,7 +1780,7 @@ function updateEditorPlayUI(){
    const playing=!a.paused&&!a.ended;
    box.classList.add("show");
    $("editorPlayLabel").innerHTML=icon(playing?"pause":"play","sm")+" "+(playing?"Playing ":"Paused ")+editorSideLabel(editorPlaySide);
-   $("editorPlayTime").textContent=fmtTime(a.currentTime||0)+" / "+fmtTime(dur);
+   if(!editorSeekDragging)$("editorPlayTime").textContent=fmtTime(a.currentTime||0)+" / "+fmtTime(dur);
    const edSeek=$("editorSeekBar");
    if(edSeek&&!editorSeekDragging){edSeek.value=dur>0?Math.round(Math.min(1,Math.max(0,(a.currentTime||0)/dur))*1000):0;edSeek.style.setProperty("--fill",(edSeek.value/10)+"%")}
   }else{
@@ -1790,7 +1792,7 @@ function updateEditorPlayUI(){
 }
 function stopEditorPlayback(){
  const a=$("editorAudio");
- editorPlaySide=null;
+ editorPlaySide=null;editorSeekResumeUntil=0;
  if(a){
   try{a.pause()}catch(e){}
   revokeBlobUrl(editorObjectUrl);editorObjectUrl=null;
@@ -1806,7 +1808,7 @@ function toggleEditorPlayback(side){
   if(a.paused){
    if(a.ended)a.currentTime=0;
    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>updateEditorPlayUI());
-  }else a.pause();
+  }else{editorSeekResumeUntil=0;a.pause()}
   updateEditorPlayUI();
   return;
  }
@@ -2222,16 +2224,20 @@ function init(){
  const audio=$("outputAudio");
  $("playBtn").onclick=()=>{
   if(audio.paused){if(audio.ended)audio.currentTime=0;const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>setOutputPlayUI())}
-  else audio.pause();
+  else{outputSeekResumeUntil=0;audio.pause()}
   setOutputPlayUI();
  };
  ["play","pause","ended"].forEach(ev=>audio.addEventListener(ev,setOutputPlayUI));
  /* voice preview button icon follows the preview audio */
  ["play","pause","ended"].forEach(ev=>state.previewAudio.addEventListener(ev,syncPreviewBtnUI));
- /* seek bar + draggable waveform: drag/click to go forward or backward,
-    works while playing and while paused */
+ /* seek bar + draggable waveform: drag/click to go forward or backward.
+    While dragging, only the bar/time/waveform preview moves — the audio
+    position is set once, on release. Setting currentTime on every drag
+    step makes browsers pause playback mid-drag. If the voice was playing
+    when the drag started it keeps playing from the new spot; if it was
+    paused it stays paused there. */
  const seekBar=$("seekBar");
- let seekDragging=false;
+ let seekDragging=false,seekWasPlaying=false,seekPendingFrac=null;
  function outputDuration(){return (audio.duration&&isFinite(audio.duration))?audio.duration:(state.output?state.output.duration:0)}
  function syncSeekUI(){
   const dur=outputDuration();
@@ -2241,29 +2247,63 @@ function init(){
   $("timeNow").textContent=fmtTime(shown);
   if(state.output)drawWave($("waveCanvas"),state.output.samples,"#7fb8a4",dur>0?shown/dur:0);
  }
- function seekOutputTo(frac){
+ function applyOutputSeek(frac,wasPlaying){
   const dur=outputDuration();if(!dur)return;
   frac=Math.min(1,Math.max(0,frac));
-  try{audio.currentTime=frac*dur}catch(e){}
+  /* stop a hair before the very end so dragging fully right does not
+     instantly end (and pause) the voice */
+  try{audio.currentTime=Math.min(frac*dur,Math.max(0,dur-0.05))}catch(e){}
+  seekBar.value=Math.round(frac*1000);
+  if(wasPlaying){
+   outputSeekResumeUntil=Date.now()+1500;
+   const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>setOutputPlayUI());
+  }
+  syncSeekUI();setOutputPlayUI();
+ }
+ function beginOutputSeek(){
+  if(seekDragging)return;
+  seekDragging=true;seekWasPlaying=!audio.paused&&!audio.ended;seekPendingFrac=null;
+ }
+ function previewOutputSeek(frac){
+  frac=Math.min(1,Math.max(0,frac));
+  seekPendingFrac=frac;
   seekBar.value=Math.round(frac*1000);
   syncSeekUI();
  }
- seekBar.addEventListener("pointerdown",()=>{seekDragging=true});
- window.addEventListener("pointerup",()=>{if(seekDragging){seekDragging=false;syncSeekUI()}});
- seekBar.addEventListener("input",()=>{seekDragging=true;seekOutputTo(seekBar.value/1000)});
- seekBar.addEventListener("change",()=>{seekDragging=false;syncSeekUI()});
+ function finishOutputSeek(){
+  if(!seekDragging)return;
+  const frac=seekPendingFrac,wasPlaying=seekWasPlaying;
+  seekDragging=false;seekPendingFrac=null;
+  if(frac==null){syncSeekUI();return}
+  applyOutputSeek(frac,wasPlaying);
+ }
+ seekBar.addEventListener("pointerdown",beginOutputSeek);
+ window.addEventListener("pointerup",finishOutputSeek);
+ window.addEventListener("pointercancel",finishOutputSeek);
+ seekBar.addEventListener("input",()=>{
+  if(seekDragging)previewOutputSeek(seekBar.value/1000);
+  else applyOutputSeek(seekBar.value/1000,!audio.paused&&!audio.ended); /* keyboard arrows */
+ });
+ seekBar.addEventListener("change",finishOutputSeek);
  ["timeupdate","loadedmetadata","durationchange","seeked","ended"].forEach(ev=>audio.addEventListener(ev,syncSeekUI));
+ /* some browsers pause during a seek; if this seek started while
+    playing, resume as soon as the seek lands */
+ audio.addEventListener("seeked",()=>{
+  if(Date.now()<outputSeekResumeUntil&&audio.paused&&!audio.ended){
+   const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>setOutputPlayUI());
+  }
+ });
  const wave=$("waveCanvas");
  let waveSeeking=false;
- function waveSeek(e){const r=wave.getBoundingClientRect();if(r.width>0)seekOutputTo((e.clientX-r.left)/r.width)}
+ function waveFrac(e){const r=wave.getBoundingClientRect();return r.width>0?(e.clientX-r.left)/r.width:null}
  wave.addEventListener("pointerdown",e=>{
   if(!outputDuration())return;
-  waveSeeking=true;seekDragging=true;
+  waveSeeking=true;beginOutputSeek();
   try{wave.setPointerCapture(e.pointerId)}catch(err){}
-  waveSeek(e);
+  const f=waveFrac(e);if(f!=null)previewOutputSeek(f);
  });
- wave.addEventListener("pointermove",e=>{if(waveSeeking)waveSeek(e)});
- ["pointerup","pointercancel"].forEach(ev=>wave.addEventListener(ev,()=>{waveSeeking=false;seekDragging=false;syncSeekUI()}));
+ wave.addEventListener("pointermove",e=>{if(waveSeeking){const f=waveFrac(e);if(f!=null)previewOutputSeek(f)}});
+ ["pointerup","pointercancel"].forEach(ev=>wave.addEventListener(ev,()=>{if(waveSeeking){waveSeeking=false;finishOutputSeek()}}));
  $("fileName").addEventListener("input",updateDownloadLabels);
  segWire("audioFmtSeg","fmt","active",v=>{state.audioFmt=v;updateDownloadLabels()});
  segWire("subFmtSeg","fmt","active",v=>{state.subFmt=v;renderSubPreview();updateDownloadLabels()});
@@ -2303,21 +2343,55 @@ function init(){
  $("playAfterBtn").onclick=()=>toggleEditorPlayback("after");
  ["play","pause","timeupdate","loadedmetadata","durationchange"].forEach(ev=>edAudio.addEventListener(ev,updateEditorPlayUI));
  edAudio.addEventListener("ended",stopEditorPlayback);
- /* editor seek bar: drag to go forward/backward in the Before/After voice */
+ /* editor seek bar: drag to go forward/backward in the Before/After voice.
+    Same rule as the output seek — preview while dragging, set the
+    position once on release, keep playing if it was playing when the
+    drag started, stay paused if it was paused. */
  const edSeekBar=$("editorSeekBar");
+ let editorSeekWasPlaying=false,editorSeekPendingFrac=null;
  function editorSeekDuration(){return (edAudio.duration&&isFinite(edAudio.duration))?edAudio.duration:(editorPlaySide&&editorSideData(editorPlaySide)?editorSideData(editorPlaySide).duration:0)}
- edSeekBar.addEventListener("pointerdown",()=>{editorSeekDragging=true});
- window.addEventListener("pointerup",()=>{if(editorSeekDragging){editorSeekDragging=false;updateEditorPlayUI()}});
- edSeekBar.addEventListener("input",()=>{
-  editorSeekDragging=true;
+ function applyEditorSeek(frac,wasPlaying){
   const dur=editorSeekDuration();
+  edSeekBar.style.setProperty("--fill",(Math.round(frac*1000)/10)+"%");
+  if(!editorPlaySide||!(dur>0))return;
+  try{edAudio.currentTime=Math.min(frac*dur,Math.max(0,dur-0.05))}catch(e){}
+  $("editorPlayTime").textContent=fmtTime(frac*dur)+" / "+fmtTime(dur);
+  if(wasPlaying){
+   editorSeekResumeUntil=Date.now()+1500;
+   const pr=edAudio.play();if(pr&&pr.catch)pr.catch(()=>updateEditorPlayUI());
+  }
+  updateEditorPlayUI();
+ }
+ function beginEditorSeek(){
+  if(editorSeekDragging)return;
+  editorSeekDragging=true;
+  editorSeekWasPlaying=!!editorPlaySide&&!edAudio.paused&&!edAudio.ended;
+  editorSeekPendingFrac=null;
+ }
+ function finishEditorSeek(){
+  if(!editorSeekDragging)return;
+  const frac=editorSeekPendingFrac,wasPlaying=editorSeekWasPlaying;
+  editorSeekDragging=false;editorSeekPendingFrac=null;
+  if(frac==null){updateEditorPlayUI();return}
+  applyEditorSeek(frac,wasPlaying);
+ }
+ edSeekBar.addEventListener("pointerdown",beginEditorSeek);
+ window.addEventListener("pointerup",finishEditorSeek);
+ window.addEventListener("pointercancel",finishEditorSeek);
+ edSeekBar.addEventListener("input",()=>{
+  const frac=edSeekBar.value/1000,dur=editorSeekDuration();
   edSeekBar.style.setProperty("--fill",(edSeekBar.value/10)+"%");
-  if(editorPlaySide&&dur>0){
-   try{edAudio.currentTime=edSeekBar.value/1000*dur}catch(e){}
-   $("editorPlayTime").textContent=fmtTime(edSeekBar.value/1000*dur)+" / "+fmtTime(dur);
+  if(editorSeekDragging){
+   editorSeekPendingFrac=frac;
+   if(editorPlaySide&&dur>0)$("editorPlayTime").textContent=fmtTime(frac*dur)+" / "+fmtTime(dur);
+  }else applyEditorSeek(frac,!!editorPlaySide&&!edAudio.paused&&!edAudio.ended); /* keyboard arrows */
+ });
+ edSeekBar.addEventListener("change",finishEditorSeek);
+ edAudio.addEventListener("seeked",()=>{
+  if(Date.now()<editorSeekResumeUntil&&editorPlaySide&&edAudio.paused&&!edAudio.ended){
+   const pr=edAudio.play();if(pr&&pr.catch)pr.catch(()=>updateEditorPlayUI());
   }
  });
- edSeekBar.addEventListener("change",()=>{editorSeekDragging=false;updateEditorPlayUI()});
  edAudio.addEventListener("error",()=>{if(editorPlaySide)stopEditorPlayback()});
  $("cleanFileName").addEventListener("input",updateCleanFilePreview);
  $("dlCleanBtn").onclick=()=>{
