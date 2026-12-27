@@ -2023,7 +2023,7 @@ function segWire(id,attr,activeClass,onPick){
  });
 }
 
-/* ---------- 4-page router (views keep all state; hash = back button) ---------- */
+/* ---------- 4-page router (views keep all state; hash = back button; site always opens on Generate) ---------- */
 const VIEWS=["generate","clone","editor","settings"];
 let currentView="generate";
 function viewFromHash(){
@@ -2040,7 +2040,6 @@ function showView(name,push){
   b.classList.toggle("active",on);
   if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
- lsSet(LS.view,name);
  if(push!==false&&location.hash!=="#"+name)history.pushState(null,"","#"+name);
  window.scrollTo({top:0,behavior:"auto"});
 }
@@ -2053,8 +2052,8 @@ function initRouter(){
  const onRoute=()=>{const v=viewFromHash();if(v&&v!==currentView)showView(v,false)};
  window.addEventListener("hashchange",onRoute);
  window.addEventListener("popstate",onRoute);
- const initial=viewFromHash()||lsGet(LS.view)||"generate";
- showView(VIEWS.includes(initial)?initial:"generate",false);
+ lsDel(LS.view); /* forget any previously remembered page */
+ showView("generate",false); /* entering the site always opens Generate */
  if(location.hash!=="#"+currentView)history.replaceState(null,"","#"+currentView);
 }
 
