@@ -10,6 +10,7 @@ Generate natural Bangla voice from a script using your own Gemini API key — wi
 - 8 voice modes: Normal, Enthusiastic, Calm, Serious, Documentary, Mystery, Horror Story, Storytelling
 - 4 speeds: Slow, Normal, Slightly Fast, Fast
 - Download audio (MP3/WAV) and subtitle (SRT/TXT) with the same file name — separately or together as ZIP
+- Multiple Character Voice: add up to 6 characters, each with its own prompt, voice, mode and speed, and generate one conversation audio with matching subtitles
 - Clone your own voice with in-browser microphone recording (with consent recording)
 - Voice Editor: record or upload and clean noise in the browser, then download or send to clone
 - Auto Model: automatically selects the newest Gemini TTS model available on your key
