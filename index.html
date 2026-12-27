@@ -136,8 +136,20 @@ body.dragging .drop-hint{display:block}
 .player-row{display:flex;align-items:center;gap:14px}
 .play-main{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,#0a4d6e,#0bbf8a);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(10,166,194,.35)}
 .play-main:disabled{opacity:.45;box-shadow:none}
-#waveCanvas{flex:1;width:100%;height:56px;min-width:0;cursor:pointer}
-.time-line{text-align:right;font-size:12.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+#waveCanvas{flex:1;width:100%;height:56px;min-width:0;cursor:pointer;touch-action:none}
+.seek-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seek-row span{min-width:38px;text-align:center}
+.seek-bar{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:32px;background:transparent;cursor:pointer;margin:0}
+.seek-bar:disabled{opacity:.45;cursor:default}
+.seek-bar::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#0bbf8a var(--fill,0%),#d7e6ee var(--fill,0%))}
+.seek-bar::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0a7d8c;box-shadow:0 2px 8px rgba(10,77,110,.35);margin-top:-7px}
+.seek-bar::-moz-range-track{height:8px;border-radius:99px;background:#d7e6ee}
+.seek-bar::-moz-range-progress{height:8px;border-radius:99px;background:#0bbf8a}
+.seek-bar::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0a7d8c;box-shadow:0 2px 8px rgba(10,77,110,.35)}
+.seek-bar.editor-seek{width:100%;margin-top:4px}
+.seek-bar.editor-seek::-webkit-slider-runnable-track{background:linear-gradient(90deg,#12c46b var(--fill,0%),#d7efe2 var(--fill,0%))}
+.seek-bar.editor-seek::-moz-range-track{background:#d7efe2}
+.seek-bar.editor-seek::-moz-range-progress{background:#12c46b}
 .field-label{font-size:13.5px;font-weight:700;color:#47617a;margin:18px 0 8px}
 .name-row{display:flex;align-items:stretch}
 .name-row input{flex:1;border-radius:11px 0 0 11px;min-width:0}
@@ -424,9 +436,9 @@ button.api-pill{cursor:pointer;font-family:inherit}
     <div class="player">
      <div class="player-row">
       <button class="play-main" id="playBtn" type="button" disabled aria-label="Play generated voice"><svg class="ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 3 14 9-14 9z" fill="currentColor" stroke-linejoin="round"/></svg></button>
-      <canvas id="waveCanvas" width="600" height="112" aria-label="Audio waveform, tap to seek"></canvas>
+      <canvas id="waveCanvas" width="600" height="112" aria-label="Audio waveform, tap or drag to seek"></canvas>
      </div>
-     <div class="time-line"><span id="timeNow">00:00</span> / <span id="timeTotal">00:00</span></div>
+     <div class="seek-row"><span id="timeNow">00:00</span><input type="range" id="seekBar" class="seek-bar" min="0" max="1000" value="0" step="1" disabled aria-label="Seek generated voice — drag to go forward or backward"><span id="timeTotal">00:00</span></div>
      <audio id="outputAudio" preload="metadata"></audio>
     </div>
     <p class="field-label">File Name <span style="font-weight:400;color:var(--muted)">(audio + subtitle use the same name)</span></p>
@@ -509,7 +521,7 @@ button.api-pill{cursor:pointer;font-family:inherit}
      </div>
     </div>
    </div>
-   <input type="text" class="clone-name" id="cloneName" value="My Voice" aria-label="Clone name" maxlength="60">
+   <input type="text" class="clone-name" id="cloneName" placeholder="Clone name (e.g. My Voice)" aria-label="Clone name" maxlength="60">
    <button class="btn navy" id="createCloneBtn" type="button" disabled style="width:100%;margin-top:10px;padding:14px"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44L2.37 12.48a.5.5 0 0 1 0-.96l6.13-1.58A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg>Create Clone Voice</button>
    <p class="clone-missing" id="cloneMissing" role="status" aria-live="polite">Add your voice recording and record the consent phrase to continue.</p>
    <p class="status-line" id="cloneStatus"></p>
@@ -553,7 +565,7 @@ button.api-pill{cursor:pointer;font-family:inherit}
    </div>
    <div class="editor-play-status" id="editorPlayStatus" role="status" aria-live="polite">
     <div class="row"><span id="editorPlayLabel"></span><span class="time" id="editorPlayTime"></span></div>
-    <div class="bar"><div class="fill" id="editorPlayFill"></div></div>
+    <input type="range" id="editorSeekBar" class="seek-bar editor-seek" min="0" max="1000" value="0" step="1" aria-label="Seek voice — drag to go forward or backward">
    </div>
    <p class="field-label" style="margin-top:16px">File Name</p>
    <div class="name-row">
@@ -619,7 +631,7 @@ button.api-pill{cursor:pointer;font-family:inherit}
 </main>
 <footer>
  <span><b>VoiceGen BD</b> — Bangla voice, subtitle and voice clone in one place</span>
- <span>Your key &amp; recordings stay in your browser • v1.1</span>
+ <span>Only your API key and saved clone voices stay in this browser — everything else resets on refresh • v1.1</span>
 </footer>
  </div>
 </div>
@@ -634,6 +646,14 @@ const LS={key:"voicegenbd_api_key",auto:"voicegenbd_auto_model",manual:"voicegen
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+/* Refresh = full reset to normal/default. The ONLY things kept across a
+   reload are the saved Gemini API key (LS.key, plus its IndexedDB
+   mirror) and the saved clone voice list (LS.clones). Every other
+   stored setting — script/voice/mode/speed/formats prefs, Auto Model
+   on/off, manual model choice, remembered page and the model cache —
+   is deleted here on every load, and nothing writes those keys again
+   during the session. */
+[LS.prefs,LS.auto,LS.manual,LS.view,LS.models,LS.modelsAt].forEach(lsDel);
 let toastTimer=null;
 function toast(msg,icn){const t=$("toast");t.innerHTML=icon(icn||"info","sm")+esc(msg);t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4200)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -708,11 +728,13 @@ const state={
  previewCache:{},previewAudio:new Audio(),previewGenerating:false,
  refAudioData:null,consentAudioData:null,editorBefore:null,editorAfter:null
 };
-try{const p=JSON.parse(lsGet(LS.prefs)||"{}");if(p.mode==="Horror")p.mode="Horror Story";if(p.mode==="Story")p.mode="Storytelling";if(p.mode&&MODE_STYLE[p.mode])state.mode=p.mode;if(p.speed&&SPEED_STYLE[p.speed])state.speed=p.speed;if(p.voice)state.selectedVoice=p.voice;}catch(e){}
-try{state.clones=JSON.parse(lsGet(LS.clones)||"[]")}catch(e){state.clones=[]}
-state.autoModel=lsGet(LS.auto)!=="0";
-state.manualModel=lsGet(LS.manual)||"";
-function savePrefs(){lsSet(LS.prefs,JSON.stringify({mode:state.mode,speed:state.speed,voice:state.selectedVoice}))}
+/* ---------- Settings reset on refresh ----------
+   State above already holds the normal/default values (empty script is
+   set in resetSettingsToDefaults, Kore voice on the All tab, Normal mode
+   and speed, MP3 + SRT, editor WAV, Auto Model ON, no manual model).
+   No setting is restored from storage, so every refresh starts fresh —
+   only the saved API key and the saved clone voice list survive. */
+try{const savedClones=JSON.parse(lsGet(LS.clones)||"[]");if(Array.isArray(savedClones))state.clones=savedClones}catch(e){state.clones=[]}
 function saveClones(){lsSet(LS.clones,JSON.stringify(state.clones))}
 
 /* ---------- Model scoring: version-aware so future models auto-win ---------- */
@@ -791,7 +813,10 @@ function renderModelUI(){
  $("modelChip").innerHTML=icon("code")+esc(sel)+(state.autoModel?" • Auto":" • Manual")+(state.selectedVoice.type==="clone"?" • Clone":"");
  const dd=$("manualModelSelect");
  const cur=state.manualModel;
- dd.innerHTML='<option value="">Manual model (turn Auto off)</option>'+state.ttsModels.map(m=>'<option value="'+esc(m)+'"'+(m===cur?" selected":"")+">"+esc(m)+"</option>").join("");
+ /* keep the manual choice visible even before the model list loads */
+ const manualOptions=state.ttsModels.slice();
+ if(cur&&!manualOptions.includes(cur))manualOptions.unshift(cur);
+ dd.innerHTML='<option value="">Manual model (turn Auto off)</option>'+manualOptions.map(m=>'<option value="'+esc(m)+'"'+(m===cur?" selected":"")+">"+esc(m)+"</option>").join("");
  dd.disabled=state.autoModel;
  $("autoModelToggle").checked=state.autoModel;
  if(state.ttsModels.length)$("modelStatus").innerHTML=icon("checkCircle","sm")+state.ttsModels.length+" voice model(s) found on your key. Newer models are selected automatically.";
@@ -868,7 +893,6 @@ async function fetchModels(silent){
   const json=await apiFetch("/models?pageSize=1000",{timeoutMs:30000});
   const models=(json.models||[]).map(m=>({id:String(m.name||"").replace(/^models\//,""),display:m.displayName||"",methods:m.supportedGenerationMethods||[]})).filter(m=>m.id);
   state.models=models;sortModels(models);
-  lsSet(LS.models,JSON.stringify(models));lsSet(LS.modelsAt,String(Date.now()));
   renderModelUI();
   return true;
  }catch(e){
@@ -876,10 +900,6 @@ async function fetchModels(silent){
   return false;
  }
 }
-function loadCachedModels(){
- try{const m=JSON.parse(lsGet(LS.models)||"[]");if(m.length){state.models=m;sortModels(m)}}catch(e){}
-}
-
 /* ---------- Audio encode/decode ---------- */
 function base64ToBytes(b64){const bin=atob(b64);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
 function bytesToBase64(bytes){let s="";const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(s)}
@@ -1235,6 +1255,7 @@ function renderOutput(){
  const audio=$("outputAudio");try{audio.pause()}catch(e){}audio.src=state.outputUrl;
  $("playBtn").disabled=false;setOutputPlayUI();
  $("timeTotal").textContent=fmtTime(o.duration);$("timeNow").textContent="00:00";
+ const seekBarEl=$("seekBar");seekBarEl.disabled=false;seekBarEl.value=0;seekBarEl.style.setProperty("--fill","0%");
  $("outputChip").innerHTML='<span class="dot"></span>Ready • '+fmtTime(o.duration);
  $("outputChip").className="chip";
  $("outputVoiceInfo").innerHTML=icon("volume","sm")+"<span>Voice: <b>"+esc(o.voiceDisplay||"")+"</b>"+(o.voiceType==="clone"?" (My Clone)":"")+" &nbsp;•&nbsp; Model: <b>"+esc(o.model||"")+"</b> &nbsp;•&nbsp; "+esc(o.mode||"")+" / "+esc(o.speed||"")+" — same voice as the preview.</span>";
@@ -1331,7 +1352,7 @@ function renderVoices(){
  }
 }
 function selectVoice(v){
- state.selectedVoice=v;savePrefs();renderVoices();renderModelUI();
+ state.selectedVoice=v;renderVoices();renderModelUI();
  toast(v.display+" selected"+(v.type==="clone"?" — clone-capable model will be used automatically.":"."),"volume");
 }
 function setPreviewStatus(html){
@@ -1696,6 +1717,7 @@ function deleteCloneRecording(kind){
 }
 let editorObjectUrl=null;
 let editorPlaySide=null; /* "before" | "after" | null — which side is loaded in editorAudio */
+let editorSeekDragging=false;
 function editorSideData(side){return side==="before"?state.editorBefore:state.editorAfter}
 function editorSideLabel(side){return side==="before"?"Before":"After"}
 function updateEditorPlayUI(){
@@ -1728,11 +1750,12 @@ function updateEditorPlayUI(){
    box.classList.add("show");
    $("editorPlayLabel").innerHTML=icon(playing?"pause":"play","sm")+" "+(playing?"Playing ":"Paused ")+editorSideLabel(editorPlaySide);
    $("editorPlayTime").textContent=fmtTime(a.currentTime||0)+" / "+fmtTime(dur);
-   $("editorPlayFill").style.width=(dur>0?Math.min(100,Math.max(0,(a.currentTime||0)/dur*100)):0)+"%";
+   const edSeek=$("editorSeekBar");
+   if(edSeek&&!editorSeekDragging){edSeek.value=dur>0?Math.round(Math.min(1,Math.max(0,(a.currentTime||0)/dur))*1000):0;edSeek.style.setProperty("--fill",(edSeek.value/10)+"%")}
   }else{
    box.classList.remove("show");
    $("editorPlayLabel").textContent="";$("editorPlayTime").textContent="";
-   $("editorPlayFill").style.width="0%";
+   const edSeek=$("editorSeekBar");if(edSeek){edSeek.value=0;edSeek.style.setProperty("--fill","0%")}
   }
  }
 }
@@ -1832,16 +1855,22 @@ function renderCloneList(){
   const cl=state.clones.find(c=>c.id===b.dataset.test);
   previewVoice({type:"clone",name:cl.id,display:cl.name},b);
  });
- list.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-  const cl=state.clones.find(c=>c.id===b.dataset.del);
-  state.clones=state.clones.filter(c=>c.id!==cl.id);saveClones();
-  if(state.selectedVoice.type==="clone"&&state.selectedVoice.name===cl.id)state.selectedVoice={type:"prebuilt",name:"Kore",display:"Kore"};
-  renderCloneList();renderVoices();renderModelUI();
-  toast(cl.name+" removed from this browser.","trash");
-  if(state.apiKey&&/^voice_/.test(cl.id)){
-   try{await apiFetch("/voices/"+encodeURIComponent(cl.id),{method:"DELETE",timeoutMs:30000})}catch(e){}
-  }
- });
+ list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteClone(b.dataset.del));
+}
+/* Delete a saved clone: removes it from the My Clone list and the
+   Generate My Clone tab, saves the shorter list so it stays deleted
+   after a refresh, and falls back to the default voice (Kore) if the
+   deleted clone was selected. */
+async function deleteClone(id){
+ const cl=state.clones.find(c=>c.id===id);
+ if(!cl)return;
+ state.clones=state.clones.filter(c=>c.id!==cl.id);saveClones();
+ if(state.selectedVoice.type==="clone"&&state.selectedVoice.name===cl.id)state.selectedVoice={type:"prebuilt",name:"Kore",display:"Kore"};
+ renderCloneList();renderVoices();renderModelUI();
+ toast(cl.name+" removed from this browser.","trash");
+ if(state.apiKey&&/^voice_/.test(cl.id)){
+  try{await apiFetch("/voices/"+encodeURIComponent(cl.id),{method:"DELETE",timeoutMs:30000})}catch(e){}
+ }
 }
 async function wavBase64(data){
  const samples=resample(data.samples,data.sampleRate,24000);
@@ -2022,6 +2051,31 @@ function segWire(id,attr,activeClass,onPick){
   b.classList.add(activeClass);onPick(b.dataset[attr]);
  });
 }
+/* Reset every visible control to its normal/default value on load.
+   State already starts at the defaults; this also overwrites any form
+   values the browser itself restores on reload, so a refresh always
+   shows: empty script, All tab, Normal mode/speed, my-voice + MP3 + SRT,
+   editor toggles ON + clean-voice + WAV, empty clone name, Auto Model ON
+   with the manual model cleared, and the seek bar back at zero. */
+function segRestore(id,attr,value,activeClass){
+ $(id).querySelectorAll("button").forEach(b=>b.classList.toggle(activeClass,b.dataset[attr]===value));
+}
+function resetSettingsToDefaults(){
+ $("script").value="";
+ $("fileName").value="my-voice";
+ $("cleanFileName").value="clean-voice";
+ const cn=$("cloneName");cn.value="";delete cn.dataset.touched;
+ ["tgNoise","tgNormalize","tgTrim","tgClarity"].forEach(id=>$(id).checked=true);
+ $("autoModelToggle").checked=true;
+ const mm=$("manualModelSelect");mm.value="";mm.disabled=true;
+ const seek=$("seekBar");seek.value=0;seek.disabled=true;seek.style.setProperty("--fill","0%");
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="all"));
+ segRestore("modeSeg","mode","Normal","active-navy");
+ segRestore("speedSeg","speed","Normal","active-green");
+ segRestore("audioFmtSeg","fmt","mp3","active");
+ segRestore("subFmtSeg","fmt","srt","active");
+ segRestore("cleanFmtSeg","fmt","wav","active");
+}
 
 /* ---------- 4-page router (views keep all state; hash = back button; site always opens on Generate) ---------- */
 const VIEWS=["generate","clone","editor","settings"];
@@ -2059,6 +2113,7 @@ function initRouter(){
 
 function init(){
  initRouter();
+ resetSettingsToDefaults();
  /* eye toggle */
  const eye=$("eyeBtn");eye.innerHTML=EYE;
  eye.onclick=()=>{
@@ -2086,10 +2141,10 @@ function init(){
   renderKeyUI();toast("API key removed from this browser.","trash");
  };
  $("autoModelToggle").onchange=e=>{
-  state.autoModel=e.target.checked;lsSet(LS.auto,state.autoModel?"1":"0");renderModelUI();
+  state.autoModel=e.target.checked;renderModelUI();
   toast(state.autoModel?"Auto Model ON — newest voice model will be used.":"Auto Model OFF — pick a model manually.","cpu");
  };
- $("manualModelSelect").onchange=e=>{state.manualModel=e.target.value;lsSet(LS.manual,state.manualModel);renderModelUI()};
+ $("manualModelSelect").onchange=e=>{state.manualModel=e.target.value;renderModelUI()};
  $("refreshModelsBtn").onclick=async()=>{
   if(!state.apiKey){toast("Add your API key first, then refresh models.");return}
   $("refreshModelsBtn").disabled=true;
@@ -2100,7 +2155,7 @@ function init(){
  /* script */
  $("script").addEventListener("input",updateCharCount);
  $("clearScriptBtn").onclick=()=>{$("script").value="";updateCharCount();$("script").focus()};
- $("pasteScriptBtn").onclick=()=>pasteInto($("script"),()=>updateCharCount());
+ $("pasteScriptBtn").onclick=()=>pasteInto($("script"),updateCharCount);
  $("scriptFile").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
   $("script").value=(await f.text()).trim();updateCharCount();
@@ -2125,11 +2180,9 @@ function init(){
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
   t.classList.add("active");state.tab=t.dataset.tab;renderVoices();
  });
- segWire("modeSeg","mode","active-navy",v=>{state.mode=v;savePrefs()});
- segWire("speedSeg","speed","active-green",v=>{state.speed=v;savePrefs()});
- /* restore mode/speed selection */
- $("modeSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("active-navy",b.dataset.mode===state.mode));
- $("speedSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("active-green",b.dataset.speed===state.speed));
+ segWire("modeSeg","mode","active-navy",v=>{state.mode=v});
+ segWire("speedSeg","speed","active-green",v=>{state.speed=v});
+ /* mode/speed chips were reset to Normal by resetSettingsToDefaults() above */
  $("generateBtn").onclick=generateVoice;
  $("cancelBtn").onclick=cancelGeneration;
  /* output player */
@@ -2142,15 +2195,42 @@ function init(){
  ["play","pause","ended"].forEach(ev=>audio.addEventListener(ev,setOutputPlayUI));
  /* voice preview button icon follows the preview audio */
  ["play","pause","ended"].forEach(ev=>state.previewAudio.addEventListener(ev,syncPreviewBtnUI));
- audio.addEventListener("timeupdate",()=>{
-  $("timeNow").textContent=fmtTime(audio.currentTime);
-  if(state.output)drawWave($("waveCanvas"),state.output.samples,"#7fb8a4",audio.duration?audio.currentTime/audio.duration:0);
+ /* seek bar + draggable waveform: drag/click to go forward or backward,
+    works while playing and while paused */
+ const seekBar=$("seekBar");
+ let seekDragging=false;
+ function outputDuration(){return (audio.duration&&isFinite(audio.duration))?audio.duration:(state.output?state.output.duration:0)}
+ function syncSeekUI(){
+  const dur=outputDuration();
+  if(!seekDragging&&dur>0)seekBar.value=Math.round(Math.min(1,Math.max(0,(audio.currentTime||0)/dur))*1000);
+  seekBar.style.setProperty("--fill",(seekBar.value/10)+"%");
+  const shown=(seekDragging&&dur>0)?seekBar.value/1000*dur:(audio.currentTime||0);
+  $("timeNow").textContent=fmtTime(shown);
+  if(state.output)drawWave($("waveCanvas"),state.output.samples,"#7fb8a4",dur>0?shown/dur:0);
+ }
+ function seekOutputTo(frac){
+  const dur=outputDuration();if(!dur)return;
+  frac=Math.min(1,Math.max(0,frac));
+  try{audio.currentTime=frac*dur}catch(e){}
+  seekBar.value=Math.round(frac*1000);
+  syncSeekUI();
+ }
+ seekBar.addEventListener("pointerdown",()=>{seekDragging=true});
+ window.addEventListener("pointerup",()=>{if(seekDragging){seekDragging=false;syncSeekUI()}});
+ seekBar.addEventListener("input",()=>{seekDragging=true;seekOutputTo(seekBar.value/1000)});
+ seekBar.addEventListener("change",()=>{seekDragging=false;syncSeekUI()});
+ ["timeupdate","loadedmetadata","durationchange","seeked","ended"].forEach(ev=>audio.addEventListener(ev,syncSeekUI));
+ const wave=$("waveCanvas");
+ let waveSeeking=false;
+ function waveSeek(e){const r=wave.getBoundingClientRect();if(r.width>0)seekOutputTo((e.clientX-r.left)/r.width)}
+ wave.addEventListener("pointerdown",e=>{
+  if(!outputDuration())return;
+  waveSeeking=true;seekDragging=true;
+  try{wave.setPointerCapture(e.pointerId)}catch(err){}
+  waveSeek(e);
  });
- $("waveCanvas").addEventListener("click",e=>{
-  if(!audio.duration)return;
-  const r=e.currentTarget.getBoundingClientRect();
-  audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration;
- });
+ wave.addEventListener("pointermove",e=>{if(waveSeeking)waveSeek(e)});
+ ["pointerup","pointercancel"].forEach(ev=>wave.addEventListener(ev,()=>{waveSeeking=false;seekDragging=false;syncSeekUI()}));
  $("fileName").addEventListener("input",updateDownloadLabels);
  segWire("audioFmtSeg","fmt","active",v=>{state.audioFmt=v;updateDownloadLabels()});
  segWire("subFmtSeg","fmt","active",v=>{state.subFmt=v;renderSubPreview();updateDownloadLabels()});
@@ -2190,6 +2270,21 @@ function init(){
  $("playAfterBtn").onclick=()=>toggleEditorPlayback("after");
  ["play","pause","timeupdate","loadedmetadata","durationchange"].forEach(ev=>edAudio.addEventListener(ev,updateEditorPlayUI));
  edAudio.addEventListener("ended",stopEditorPlayback);
+ /* editor seek bar: drag to go forward/backward in the Before/After voice */
+ const edSeekBar=$("editorSeekBar");
+ function editorSeekDuration(){return (edAudio.duration&&isFinite(edAudio.duration))?edAudio.duration:(editorPlaySide&&editorSideData(editorPlaySide)?editorSideData(editorPlaySide).duration:0)}
+ edSeekBar.addEventListener("pointerdown",()=>{editorSeekDragging=true});
+ window.addEventListener("pointerup",()=>{if(editorSeekDragging){editorSeekDragging=false;updateEditorPlayUI()}});
+ edSeekBar.addEventListener("input",()=>{
+  editorSeekDragging=true;
+  const dur=editorSeekDuration();
+  edSeekBar.style.setProperty("--fill",(edSeekBar.value/10)+"%");
+  if(editorPlaySide&&dur>0){
+   try{edAudio.currentTime=edSeekBar.value/1000*dur}catch(e){}
+   $("editorPlayTime").textContent=fmtTime(edSeekBar.value/1000*dur)+" / "+fmtTime(dur);
+  }
+ });
+ edSeekBar.addEventListener("change",()=>{editorSeekDragging=false;updateEditorPlayUI()});
  edAudio.addEventListener("error",()=>{if(editorPlaySide)stopEditorPlayback()});
  $("cleanFileName").addEventListener("input",updateCleanFilePreview);
  $("dlCleanBtn").onclick=()=>{
@@ -2202,6 +2297,7 @@ function init(){
   state.refAudioData=state.editorAfter;
   const cloneNameEl=$("cloneName");
   if(!cloneNameEl.value.trim()||!cloneNameEl.dataset.touched)cloneNameEl.value=cleanFileBaseName();
+  
   const notice=$("cloneNotice");
   notice.dataset.mode="editor";notice.classList.add("show");
   showRecorded(refCfg,state.editorAfter);refreshCloneButtons();
@@ -2216,9 +2312,9 @@ function init(){
  };
  /* initial render */
  updateCharCount();renderVoices();renderCloneList();refreshCloneButtons();refreshEditor();updateCleanFilePreview();setOutputPlayUI();
- drawWave($("waveCanvas"),null,"#9fc3dd",null);updateDownloadLabels();
+ drawWave($("waveCanvas"),null,"#9fc3dd",null);updateDownloadLabels();renderSubPreview();
  $("outputVoiceInfo").innerHTML=icon("volume","sm")+"<span>Preview a voice, then generate — the output uses the same voice character, with your chosen mode and speed.</span>";
- loadCachedModels();renderModelUI();
+ renderModelUI();
  /* restore key: localStorage first, IndexedDB mirror fallback */
  state.apiKey=lsGet(LS.key)||"";
  if(state.apiKey){keyInput.value=state.apiKey;renderKeyUI();fetchModels(true)}
@@ -2231,7 +2327,7 @@ function init(){
 }
 document.addEventListener("DOMContentLoaded",init);
 /* test hooks (used for verification, harmless in production) */
-window.__voicegenTest={scoreTts,cloneCapable,splitSentences,chunkSentences,generateVoice,cancelGeneration,waitForQuotaResume,buildSrt,buildTxt,sanitizeFilename,makeZip,processAudio,trimSilence,encodeWav,encodeMp3,parseWav,state,VOICES,lockSettings,previewCacheKey,TTS_PROMPT_VERSION,ttsSystemInstruction,buildTtsRequest,ttsOnce,styleFor,selectedTtsModelFor,ttsFallbackOrderFor,voiceConfigFor,showView,viewFromHash,deleteCloneRecording,deleteEditorInput,deleteCleanedResult,refreshCloneButtons,refreshEditorButtons,setEditorInput,toggleEditorPlayback,stopEditorPlayback,updateEditorPlayUI,cleanFileBaseName,cleanFileName,updateCleanFilePreview,toggleRecPlayback,setRecPlayUI,setOutputPlayUI,previewVoice,previewGreeting,MODE_STYLE,useSameRecordingForConsent,cloneMissingText,EMBEDDED_SAMPLES,PERSONALIZED_SAMPLES,embeddedSampleUrl,getEditorPlaySide:()=>editorPlaySide};
+window.__voicegenTest={scoreTts,cloneCapable,splitSentences,chunkSentences,generateVoice,cancelGeneration,waitForQuotaResume,buildSrt,buildTxt,sanitizeFilename,makeZip,processAudio,trimSilence,encodeWav,encodeMp3,parseWav,state,VOICES,lockSettings,previewCacheKey,TTS_PROMPT_VERSION,ttsSystemInstruction,buildTtsRequest,ttsOnce,styleFor,selectedTtsModelFor,ttsFallbackOrderFor,voiceConfigFor,showView,viewFromHash,deleteCloneRecording,deleteEditorInput,deleteCleanedResult,refreshCloneButtons,refreshEditorButtons,setEditorInput,toggleEditorPlayback,stopEditorPlayback,updateEditorPlayUI,cleanFileBaseName,cleanFileName,updateCleanFilePreview,toggleRecPlayback,setRecPlayUI,setOutputPlayUI,previewVoice,previewGreeting,MODE_STYLE,useSameRecordingForConsent,cloneMissingText,EMBEDDED_SAMPLES,PERSONALIZED_SAMPLES,embeddedSampleUrl,resetSettingsToDefaults,renderOutput,deleteClone,getEditorPlaySide:()=>editorPlaySide};
 </script>
 </body>
 </html>
