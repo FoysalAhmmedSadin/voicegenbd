@@ -443,9 +443,10 @@ button.api-pill{cursor:pointer;font-family:inherit}
     </div>
     <p class="field-label">File Name <span style="font-weight:400;color:var(--muted)">(audio + subtitle use the same name)</span></p>
     <div class="name-row">
-     <input type="text" id="fileName" value="my-voice" aria-label="Download file name" spellcheck="false">
+     <input type="text" id="fileName" value="my-voice" aria-label="Download file name" spellcheck="false" maxlength="160">
      <span class="ext" id="nameExt">.mp3</span>
     </div>
+    <p class="file-preview" id="namePreview"></p>
     <p class="field-label">Audio Format</p>
     <div class="fmt-seg" id="audioFmtSeg">
      <button type="button" data-fmt="mp3" class="active">MP3</button>
@@ -1260,6 +1261,9 @@ function renderOutput(){
  $("outputChip").className="chip";
  $("outputVoiceInfo").innerHTML=icon("volume","sm")+"<span>Voice: <b>"+esc(o.voiceDisplay||"")+"</b>"+(o.voiceType==="clone"?" (My Clone)":"")+" &nbsp;•&nbsp; Model: <b>"+esc(o.model||"")+"</b> &nbsp;•&nbsp; "+esc(o.mode||"")+" / "+esc(o.speed||"")+" — same voice as the preview.</span>";
  drawWave($("waveCanvas"),o.samples,"#7fb8a4",0);
+ /* Fresh default name stamped with the local date/time right now, the
+    voice used and the model that actually worked — still fully editable. */
+ refreshDefaultFileName(o.voiceDisplay,o.model);
  ["dlAudioBtn","dlSubBtn","dlZipBtn"].forEach(id=>$(id).disabled=false);
  renderSubPreview();updateDownloadLabels();
 }
@@ -1271,9 +1275,34 @@ function renderSubPreview(){
  else box.innerHTML=o.cues.map(c=>"<span class='tc'>"+srtTime(c.start)+" --&gt; "+srtTime(c.end)+"</span>\n"+esc(c.text)).join("\n\n");
 }
 function baseName(){return sanitizeFilename($("fileName").value)}
+/* Default download name: VoiceGenBD-DD-MM-YY-HH-MM-<voice>-<model>
+   e.g. VoiceGenBD-27-12-26-19-30-kore-gemini-3.1-flash-tts-preview
+   The date and 24-hour time come from the actual local clock at the
+   moment generation completes (each new generation gets its own current
+   stamp, never a stale page-load value), followed by the voice character
+   used (clone display name for clones, lowercased) and the model that
+   actually generated the voice. It is only a starting value in the File
+   Name field — the whole name stays fully editable before download, and
+   audio, subtitle and ZIP all share the same basename. On page load no
+   model has worked yet, so the name starts as date-time-voice only. */
+function fileNamePart(s){return sanitizeFilename(String(s||"").toLowerCase(),"voice")}
+function defaultFileName(voiceDisplay,model,when){
+ const d=when||new Date();
+ const p=n=>String(n).padStart(2,"0");
+ const stamp=p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+p(d.getFullYear()%100)+"-"+p(d.getHours())+"-"+p(d.getMinutes());
+ let name="VoiceGenBD-"+stamp+"-"+fileNamePart(voiceDisplay||state.selectedVoice.display);
+ if(model)name+="-"+fileNamePart(model);
+ return name;
+}
+function refreshDefaultFileName(voiceDisplay,model){
+ $("fileName").value=defaultFileName(voiceDisplay,model,new Date());
+ updateDownloadLabels();
+}
 function updateDownloadLabels(){
  $("nameExt").textContent="."+state.audioFmt;
  $("dlSubBtn").innerHTML=icon("download")+"Download Subtitle (."+state.subFmt+")";
+ const np=$("namePreview");
+ if(np)np.innerHTML="Will download as: <b>"+esc(baseName())+"."+state.audioFmt+"</b> — date, time and voice are auto-filled, and the model that worked is added when generation finishes; edit the name freely.";
 }
 async function downloadAudio(){
  if(!state.output)return;
@@ -2054,7 +2083,8 @@ function segWire(id,attr,activeClass,onPick){
 /* Reset every visible control to its normal/default value on load.
    State already starts at the defaults; this also overwrites any form
    values the browser itself restores on reload, so a refresh always
-   shows: empty script, All tab, Normal mode/speed, my-voice + MP3 + SRT,
+   shows: empty script, All tab, Normal mode/speed, a fresh
+   VoiceGenBD-DD-MM-YY-HH-MM-kore file name + MP3 + SRT,
    editor toggles ON + clean-voice + WAV, empty clone name, Auto Model ON
    with the manual model cleared, and the seek bar back at zero. */
 function segRestore(id,attr,value,activeClass){
@@ -2062,7 +2092,10 @@ function segRestore(id,attr,value,activeClass){
 }
 function resetSettingsToDefaults(){
  $("script").value="";
- $("fileName").value="my-voice";
+ /* No model has worked yet on load, so the starting name is
+    VoiceGenBD-DD-MM-YY-HH-MM-<default voice>; generation completion
+    re-stamps it with the completion time, voice used and actual model. */
+ $("fileName").value=defaultFileName(state.selectedVoice.display,null,new Date());
  $("cleanFileName").value="clean-voice";
  const cn=$("cloneName");cn.value="";delete cn.dataset.touched;
  ["tgNoise","tgNormalize","tgTrim","tgClarity"].forEach(id=>$(id).checked=true);
@@ -2327,7 +2360,7 @@ function init(){
 }
 document.addEventListener("DOMContentLoaded",init);
 /* test hooks (used for verification, harmless in production) */
-window.__voicegenTest={scoreTts,cloneCapable,splitSentences,chunkSentences,generateVoice,cancelGeneration,waitForQuotaResume,buildSrt,buildTxt,sanitizeFilename,makeZip,processAudio,trimSilence,encodeWav,encodeMp3,parseWav,state,VOICES,lockSettings,previewCacheKey,TTS_PROMPT_VERSION,ttsSystemInstruction,buildTtsRequest,ttsOnce,styleFor,selectedTtsModelFor,ttsFallbackOrderFor,voiceConfigFor,showView,viewFromHash,deleteCloneRecording,deleteEditorInput,deleteCleanedResult,refreshCloneButtons,refreshEditorButtons,setEditorInput,toggleEditorPlayback,stopEditorPlayback,updateEditorPlayUI,cleanFileBaseName,cleanFileName,updateCleanFilePreview,toggleRecPlayback,setRecPlayUI,setOutputPlayUI,previewVoice,previewGreeting,MODE_STYLE,useSameRecordingForConsent,cloneMissingText,EMBEDDED_SAMPLES,PERSONALIZED_SAMPLES,embeddedSampleUrl,resetSettingsToDefaults,renderOutput,deleteClone,getEditorPlaySide:()=>editorPlaySide};
+window.__voicegenTest={scoreTts,cloneCapable,splitSentences,chunkSentences,generateVoice,cancelGeneration,waitForQuotaResume,buildSrt,buildTxt,sanitizeFilename,makeZip,processAudio,trimSilence,encodeWav,encodeMp3,parseWav,state,VOICES,lockSettings,previewCacheKey,TTS_PROMPT_VERSION,ttsSystemInstruction,buildTtsRequest,ttsOnce,styleFor,selectedTtsModelFor,ttsFallbackOrderFor,voiceConfigFor,showView,viewFromHash,deleteCloneRecording,deleteEditorInput,deleteCleanedResult,refreshCloneButtons,refreshEditorButtons,setEditorInput,toggleEditorPlayback,stopEditorPlayback,updateEditorPlayUI,cleanFileBaseName,cleanFileName,updateCleanFilePreview,toggleRecPlayback,setRecPlayUI,setOutputPlayUI,previewVoice,previewGreeting,MODE_STYLE,useSameRecordingForConsent,cloneMissingText,EMBEDDED_SAMPLES,PERSONALIZED_SAMPLES,embeddedSampleUrl,resetSettingsToDefaults,renderOutput,deleteClone,defaultFileName,refreshDefaultFileName,baseName,updateDownloadLabels,getEditorPlaySide:()=>editorPlaySide};
 </script>
 </body>
 </html>
