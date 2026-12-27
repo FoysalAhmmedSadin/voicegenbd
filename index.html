@@ -10,6 +10,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=optional" rel="stylesheet">
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
+<script>/* Page from the URL hash: root URL (no hash) opens Generate;
+   #multiple/#clone/#editor/#settings opens that page - including on
+   refresh, so refreshing stays on the page you were on. Stamped on
+   <html> before first paint so the correct page (and nav highlight)
+   shows immediately - no Generate flash. The main script syncs the
+   classes to match, then removes this attribute. */
+try{var __vgHash=(location.hash||"").replace(/^#/,"");if(__vgHash==="how")__vgHash="settings";var __vgViews=["generate","multiple","clone","editor","settings"];document.documentElement.setAttribute("data-initial-view",__vgViews.indexOf(__vgHash)>=0?__vgHash:"generate")}catch(e){document.documentElement.setAttribute("data-initial-view","generate")}</script>
 <style>
 *{box-sizing:border-box}
 :root{--navy:#04162e;--navy2:#07203f;--card:#fff;--ink:#0b2239;--muted:#5b7186;--line:#dbe6ef;--teal:#0bbf8a;--green:#12c46b;--cyan:#0aa6c2;--soft:#eef7f3;--soft2:#eef4fa;--red:#e5484d;--amber:#b7791f;--radius:16px}
@@ -306,6 +313,17 @@ nav a .ic{width:16px;height:16px}
 .content footer{max-width:1180px}
 .view{display:none}
 .view.active{display:block}
+/* Pre-paint page (see head script): static HTML marks Generate active, so
+   when the URL hash names another page, show that page + nav highlight
+   from the first paint. Main script syncs .active, then drops the attr. */
+html[data-initial-view]:not([data-initial-view="generate"]) #view-generate{display:none}
+html[data-initial-view="multiple"] #view-multiple,html[data-initial-view="clone"] #view-clone,html[data-initial-view="editor"] #view-editor,html[data-initial-view="settings"] #view-settings{display:block}
+html[data-initial-view]:not([data-initial-view="generate"]) .side-btn[data-view="generate"]{color:#b9cee0;background:transparent;border-color:transparent;box-shadow:none}
+html[data-initial-view]:not([data-initial-view="generate"]) .side-btn[data-view="generate"] .ic{color:inherit}
+html[data-initial-view="multiple"] .side-btn[data-view="multiple"],html[data-initial-view="clone"] .side-btn[data-view="clone"],html[data-initial-view="editor"] .side-btn[data-view="editor"],html[data-initial-view="settings"] .side-btn[data-view="settings"]{color:#fff;background:rgba(11,191,138,.16);border-color:rgba(25,217,140,.45);box-shadow:inset 3px 0 0 var(--teal)}
+html[data-initial-view="multiple"] .side-btn[data-view="multiple"] .ic,html[data-initial-view="clone"] .side-btn[data-view="clone"] .ic,html[data-initial-view="editor"] .side-btn[data-view="editor"] .ic,html[data-initial-view="settings"] .side-btn[data-view="settings"] .ic{color:#2ee6a8}
+html[data-initial-view]:not([data-initial-view="generate"]) .bottom-btn[data-view="generate"]{color:#9fc3dd;background:transparent}
+html[data-initial-view="multiple"] .bottom-btn[data-view="multiple"],html[data-initial-view="clone"] .bottom-btn[data-view="clone"],html[data-initial-view="editor"] .bottom-btn[data-view="editor"],html[data-initial-view="settings"] .bottom-btn[data-view="settings"]{color:#2ee6a8;background:rgba(11,191,138,.14)}
 .page-title{color:#fff;font-size:24px;margin:6px 2px 16px;display:flex;align-items:center;gap:11px}
 .page-title .ic{color:#2ee6a8}
 .narrow{max-width:900px;margin-left:auto;margin-right:auto}
@@ -749,11 +767,12 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return fa
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 /* Refresh = full reset to normal/default. The ONLY things kept across a
    reload are the saved Gemini API key (LS.key, plus its IndexedDB
-   mirror) and the saved clone voice list (LS.clones). Every other
+   mirror) and the saved clone voice list (LS.clones) - plus the page
+   itself, which comes from the URL hash, not storage. Every other
    stored setting — script/voice/mode/speed/formats prefs, Auto Model
-   on/off, manual model choice, remembered page and the model cache —
-   is deleted here on every load, and nothing writes those keys again
-   during the session. */
+   on/off, manual model choice and the model cache — is deleted here
+   on every load, and nothing writes those keys again during the
+   session. */
 [LS.prefs,LS.auto,LS.manual,LS.view,LS.models,LS.modelsAt].forEach(lsDel);
 let toastTimer=null;
 function toast(msg,icn){const t=$("toast");t.innerHTML=icon(icn||"info","sm")+esc(msg);t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),4200)}
@@ -2703,7 +2722,9 @@ function resetSettingsToDefaults(){
  segRestore("multiSubFmtSeg","fmt","srt","active");
 }
 
-/* ---------- 5-page router (views keep all state; hash = back button; site always opens on Generate) ---------- */
+/* ---------- 5-page router (views keep all state; hash = page + back button;
+   root URL with no hash opens Generate, a page hash opens that page,
+   so refresh stays on the page you were on) ---------- */
 const VIEWS=["generate","multiple","clone","editor","settings"];
 let currentView="generate";
 function viewFromHash(){
@@ -2729,11 +2750,15 @@ function initRouter(){
  $("apiPill").onclick=()=>showView("settings");
  const logo=document.querySelector(".logo");
  if(logo)logo.onclick=e=>{e.preventDefault();showView("generate")};
- const onRoute=()=>{const v=viewFromHash();if(v&&v!==currentView)showView(v,false)};
+ const onRoute=()=>{const v=viewFromHash()||"generate";if(v!==currentView)showView(v,false)};
  window.addEventListener("hashchange",onRoute);
  window.addEventListener("popstate",onRoute);
  lsDel(LS.view); /* forget any previously remembered page */
- showView("generate",false); /* entering the site always opens Generate */
+ /* Open the page the hash names (root/no hash = Generate, as stamped
+    pre-paint on <html>); refresh therefore stays on the same page. */
+ const initial=document.documentElement.getAttribute("data-initial-view");
+ showView(VIEWS.includes(initial)?initial:(viewFromHash()||"generate"),false);
+ document.documentElement.removeAttribute("data-initial-view");
  if(location.hash!=="#"+currentView)history.replaceState(null,"","#"+currentView);
 }
 
