@@ -90,16 +90,6 @@ textarea#script:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px rg
 .file-wrap input[type=file]{position:absolute;inset:0;opacity:0.01;color:transparent;cursor:pointer;width:100%;height:100%}
 .drop-hint{border:1.5px dashed #bfe0d2;background:#f4fbf7;color:#067a55;border-radius:11px;padding:9px 13px;font-size:13px;font-weight:600;display:none;margin-top:10px}
 body.dragging .drop-hint{display:block}
-.fix-row{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--soft);border:1px solid #cdeede;border-radius:12px;padding:12px 14px;flex-wrap:wrap}
-.fix-row .txt{flex:1;min-width:200px}
-.fix-row b{font-size:14.5px}
-.fix-row p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
-.correction{display:none;margin-top:12px;border:1.5px solid #bfe9d6;background:#f7fdf9;border-radius:12px;padding:14px}
-.correction.show{display:block}
-.correction h3{margin:0 0 8px;font-size:15px;color:#067a55}
-.correction .corrected{font-size:16px;line-height:1.8;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
-.correction ul{margin:10px 0;padding-left:18px;font-size:13.5px;line-height:1.7;color:#33475c}
-.correction .none{font-size:13.5px;color:var(--muted)}
 /* voices */
 .tabs{display:flex;gap:6px;margin:16px 0 12px;flex-wrap:wrap}
 .tab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 18px;font-weight:700;font-size:14px;color:#47617a}
@@ -247,15 +237,13 @@ footer b{color:#d7e9f5}
 .ic.lg{width:22px;height:22px}
 .ic.xl{width:30px;height:30px}
 .card h2>.ic{color:#07875f}
-.btn .ic,.tab .ic,nav a .ic,.chip .ic,.fix-row b .ic,.how-item b .ic,.correction h3 .ic,.banner b .ic{vertical-align:0}
+.btn .ic,.tab .ic,nav a .ic,.chip .ic,.how-item b .ic,.banner b .ic{vertical-align:0}
 nav a{gap:7px}
 nav a .ic{width:16px;height:16px}
 .tab{display:inline-flex;align-items:center;gap:7px}
 .chip .ic{width:14px;height:14px}
-.fix-row b .ic{color:#07875f;margin-right:2px}
 .how-item b{display:flex;align-items:center;gap:8px}
 .how-item b .ic{color:#07875f}
-.correction h3{display:flex;align-items:center;gap:8px}
 .banner b{display:flex;align-items:center;gap:8px}
 .status-line .ic,.rec-status .ic,.progress p .ic,.toast .ic,.drop-hint .ic,.ready-line .ic,.sub .ic,.sub-preview .ic{margin-right:6px}
 .empty-note .ic{color:#07875f}
@@ -372,15 +360,6 @@ button.api-pill{cursor:pointer;font-family:inherit}
      <span class="spacer"></span>
      <span class="count" id="charCount">0 / 20000</span>
     </div>
-    <div class="fix-row">
-     <div class="txt">
-      <b><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44L2.37 12.48a.5.5 0 0 1 0-.96l6.13-1.58A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg>AI Spelling &amp; Pronunciation Fix</b>
-      <p>Before speaking, AI corrects Bangla spelling, punctuation, numbers/dates and foreign-word pronunciation — without changing your meaning. The subtitle keeps proper spelling; the voice uses the pronunciation-friendly version.</p>
-     </div>
-     <label class="switch" aria-label="AI spelling and pronunciation fix"><input type="checkbox" id="fixToggle" checked><span class="track"></span></label>
-     <button class="btn" id="fixPreviewBtn" type="button"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44L2.37 12.48a.5.5 0 0 1 0-.96l6.13-1.58A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></svg>Check &amp; Fix</button>
-    </div>
-    <div class="correction" id="correctionPanel"></div>
    </section>
 
    <!-- VOICES -->
@@ -429,7 +408,7 @@ button.api-pill{cursor:pointer;font-family:inherit}
       <div class="bar"><div class="fill" id="genFill"></div></div>
       <p id="genStatus"></p>
      </div>
-     <p class="ready-line" id="readyLine">Ready to generate • Long scripts are spoken sentence by sentence so subtitle timing matches the audio <svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></p>
+     <p class="ready-line" id="readyLine">Ready to generate • Your script is spoken exactly as written, and short sentences are combined into fewer requests to save quota <svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></p>
     </div>
    </section>
   </div>
@@ -630,7 +609,7 @@ button.api-pill{cursor:pointer;font-family:inherit}
   <h2><svg class="ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg> How to Use</h2>
   <div class="how-grid">
    <div class="how-item"><span class="num">1</span><b><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Add your Gemini key</b><p>Paste your free Gemini API key in Settings &amp; Guide. It is saved only in this browser, and the newest voice model is selected automatically.</p></div>
-   <div class="how-item"><span class="num">2</span><b><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Write your Bangla script</b><p>Type, paste or upload a .txt script. Keep AI Spelling &amp; Pronunciation Fix on so mistakes are corrected before speaking.</p></div>
+   <div class="how-item"><span class="num">2</span><b><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Write your Bangla script</b><p>Type, paste or upload a .txt script. The voice reads it exactly as written and the subtitle uses the same text, so check your spelling before you generate.</p></div>
    <div class="how-item"><span class="num">3</span><b><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Pick voice, mode &amp; speed</b><p>Choose a male, female or your cloned voice, then one of eight modes (Normal, Enthusiastic, Calm, Serious, Documentary, Mystery, Horror Story, Storytelling) and a speed. Tap the play button to preview a voice — built-in samples play instantly without an API key in every mode and at every speed, because mode and speed apply to the voice you generate.</p></div>
    <div class="how-item"><span class="num">4</span><b><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>Generate &amp; download</b><p>Rename the file once — audio and subtitle download separately or together in one ZIP, always with the same name.</p></div>
   </div>
@@ -640,7 +619,7 @@ button.api-pill{cursor:pointer;font-family:inherit}
 </main>
 <footer>
  <span><b>VoiceGen BD</b> — Bangla voice, subtitle and voice clone in one place</span>
- <span>Your key &amp; recordings stay in your browser • v1.0</span>
+ <span>Your key &amp; recordings stay in your browser • v1.1</span>
 </footer>
  </div>
 </div>
@@ -662,7 +641,7 @@ function fmtTime(sec){sec=Math.max(0,Math.round(sec||0));return String(Math.floo
 function srtTime(sec){sec=Math.max(0,sec||0);const ms=Math.round((sec%1)*1000);let s=Math.floor(sec);if(ms===1000){s++;}const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")+","+String(ms%1000).padStart(3,"0")}
 function sanitizeFilename(name,fallback){let n=String(name||"").trim().replace(/\.[a-z0-9]{2,4}$/i,"").replace(/[\\/:*?"<>|]/g,"-").replace(/\s+/g,"-").replace(/-+/g,"-").replace(/^[.-]+|[.-]+$/g,"");return n||fallback||"my-voice"}
 /* ---------- Icons: one consistent stroke set (inline SVG, currentColor) ---------- */
-const ICON_PATHS={"key": "<path d=\"m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4\"/>", "clipboard": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "checkCircle": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"m9 11 3 3L22 4\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "xCircle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6M9 9l6 6\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><path d=\"M10 11v6M14 11v6\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/>", "fileText": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"M16 13H8M16 17H8M10 9H8\"/>", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m17 8-5-5-5 5M12 3v12\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5M12 15V3\"/>", "cloudUpload": "<path d=\"m16 16-4-4-4 4M12 12v9\"/><path d=\"M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3\"/>", "sparkles": "<path d=\"M9.94 15.5a2 2 0 0 0-1.44-1.44L2.37 12.48a.5.5 0 0 1 0-.96l6.13-1.58A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z\"/><path d=\"M20 3v4M22 5h-4M4 17v2M5 18H3\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>", "volume": "<path d=\"M11 5 6 9H2v6h4l5 4z\"/><path d=\"M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14\"/>", "archive": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2M12 19v3\"/>", "sliders": "<path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3\"/><path d=\"M14 2v4M8 10v4M16 18v4\"/>", "arrowRight": "<path d=\"M5 12h14M12 5l7 7-7 7\"/>", "refresh": "<path d=\"M21 12a9 9 0 1 1-2.64-6.36L21 8\"/><path d=\"M21 3v5h-5\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "play": "<path d=\"m6 3 14 9-14 9z\" fill=\"currentColor\" stroke-linejoin=\"round\"/>", "pause": "<rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\" stroke=\"none\"/>", "record": "<circle cx=\"12\" cy=\"12\" r=\"7\" fill=\"currentColor\" stroke=\"none\"/>", "alert": "<path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "loader": "<path d=\"M21 12a9 9 0 1 1-6.22-8.56\"/>", "code": "<path d=\"m16 18 6-6-6-6M8 6l-6 6 6 6\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M20 20v-7a4 4 0 0 0-4-4H4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "eye": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eyeOff": "<path d=\"M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88\"/><path d=\"m2 2 20 20\"/>", "cpu": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/><path d=\"M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2\"/>", "captions": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M7 15h4M15 15h2M7 11h2M13 11h4\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "pen": "<path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>"};
+const ICON_PATHS={"key": "<path d=\"m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4\"/>", "clipboard": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "checkCircle": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"m9 11 3 3L22 4\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "xCircle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6M9 9l6 6\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><path d=\"M10 11v6M14 11v6\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/>", "fileText": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"M16 13H8M16 17H8M10 9H8\"/>", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m17 8-5-5-5 5M12 3v12\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5M12 15V3\"/>", "cloudUpload": "<path d=\"m16 16-4-4-4 4M12 12v9\"/><path d=\"M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3\"/>", "sparkles": "<path d=\"M9.94 15.5a2 2 0 0 0-1.44-1.44L2.37 12.48a.5.5 0 0 1 0-.96l6.13-1.58A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z\"/><path d=\"M20 3v4M22 5h-4M4 17v2M5 18H3\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>", "volume": "<path d=\"M11 5 6 9H2v6h4l5 4z\"/><path d=\"M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14\"/>", "archive": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2M12 19v3\"/>", "sliders": "<path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3\"/><path d=\"M14 2v4M8 10v4M16 18v4\"/>", "arrowRight": "<path d=\"M5 12h14M12 5l7 7-7 7\"/>", "refresh": "<path d=\"M21 12a9 9 0 1 1-2.64-6.36L21 8\"/><path d=\"M21 3v5h-5\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "play": "<path d=\"m6 3 14 9-14 9z\" fill=\"currentColor\" stroke-linejoin=\"round\"/>", "pause": "<rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\" stroke=\"none\"/>", "record": "<circle cx=\"12\" cy=\"12\" r=\"7\" fill=\"currentColor\" stroke=\"none\"/>", "alert": "<path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "loader": "<path d=\"M21 12a9 9 0 1 1-6.22-8.56\"/>", "code": "<path d=\"m16 18 6-6-6-6M8 6l-6 6 6 6\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "eye": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eyeOff": "<path d=\"M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88\"/><path d=\"m2 2 20 20\"/>", "cpu": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/><path d=\"M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2\"/>", "captions": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M7 15h4M15 15h2M7 11h2M13 11h4\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "pen": "<path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>"};
 function icon(name,cls){return '<svg class="ic '+(cls||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICON_PATHS[name]||ICON_PATHS.info)+"</svg>"}
 
 
@@ -721,11 +700,11 @@ const SPEED_STYLE={
 };
 
 const state={
- apiKey:"",models:[],ttsModels:[],textModels:[],autoModel:true,manualModel:"",
+ apiKey:"",models:[],ttsModels:[],autoModel:true,manualModel:"",
  tab:"all",selectedVoice:{type:"prebuilt",name:"Kore",display:"Kore"},
  mode:"Normal",speed:"Normal",audioFmt:"mp3",subFmt:"srt",cleanFmt:"wav",
- clones:[],correction:null,correctionFor:"",useOriginal:false,
- output:null,generating:false,cancelled:false,abort:null,resumeFn:null,limitTimer:null,
+ clones:[],
+ output:null,generating:false,cancelled:false,abort:null,resumeFn:null,limitTimer:null,currentJob:null,quotaReject:null,
  previewCache:{},previewAudio:new Audio(),previewGenerating:false,
  refAudioData:null,consentAudioData:null,editorBefore:null,editorAfter:null
 };
@@ -739,13 +718,6 @@ function saveClones(){lsSet(LS.clones,JSON.stringify(state.clones))}
 /* ---------- Model scoring: version-aware so future models auto-win ---------- */
 function parseVersion(id){const m=String(id).match(/gemini-(\d+)(?:\.(\d+))?/);if(!m)return{major:0,minor:0};return{major:+m[1],minor:+(m[2]||0)}}
 function isTtsModel(id){return /tts|text-to-speech|speech/i.test(id)&&!/live/i.test(id)}
-function isTextModel(m){
- const id=m.id;
- if(isTtsModel(id))return false;
- if(/embedding|image|imagen|veo|video|audio|live|computer-use|robotics|deep-research|aqa/i.test(id))return false;
- if(m.methods&&m.methods.length&&!m.methods.includes("generateContent"))return false;
- return /^gemini-/.test(id);
-}
 function scoreTts(id){
  const v=parseVersion(id);let s=v.major*100000+v.minor*1000; /* any newer version outranks */
  if(/flash/.test(id))s+=300;
@@ -754,18 +726,9 @@ function scoreTts(id){
  if(/pro/.test(id))s+=150;
  return s;
 }
-function scoreText(id){
- const v=parseVersion(id);let s=v.major*100000+v.minor*1000;
- if(/flash-lite/.test(id))s+=20000;        /* fast + cheap for correction, same major */
- else if(/flash/.test(id))s+=300;
- if(/preview|experimental|exp\b/.test(id))s-=200;
- if(/pro/.test(id))s-=100;                 /* slower for a quick fix */
- return s;
-}
 function cloneCapable(id){if(!isTtsModel(id))return false;const v=parseVersion(id);return v.major>3||(v.major===3&&v.minor>=8)}
 function sortModels(models){
  state.ttsModels=models.filter(m=>isTtsModel(m.id)).map(m=>m.id).sort((a,b)=>scoreTts(b)-scoreTts(a));
- state.textModels=models.filter(isTextModel).map(m=>m.id).sort((a,b)=>scoreText(b)-scoreText(a));
 }
 function selectedTtsModelFor(voice){
  if(voice&&voice.type==="clone"){
@@ -891,13 +854,13 @@ function showLimitBanner(e,onResume){
   render();
   state.resumeFn=onResume||null;
   state.limitTimer=setInterval(()=>{
-   wait--;if(wait<=0){clearInterval(state.limitTimer);hideLimitBanner();if(state.resumeFn){const f=state.resumeFn;state.resumeFn=null;f()}}
+   wait--;if(wait<=0){clearInterval(state.limitTimer);const f=state.resumeFn;hideLimitBanner();if(f)f()}
    else render();
   },1000);
  }
  b.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function hideLimitBanner(){$("limitBanner").className="banner warn";clearInterval(state.limitTimer)}
+function hideLimitBanner(){$("limitBanner").className="banner warn";clearInterval(state.limitTimer);state.resumeFn=null}
 
 async function fetchModels(silent){
  if(!state.apiKey)return false;
@@ -1032,7 +995,7 @@ function drawWave(canvas,samples,color,progress){
  });
 }
 
-/* ---------- Sentence splitting & subtitles ---------- */
+/* ---------- Sentence splitting, chunking & subtitles ---------- */
 function splitSentences(text){
  const clean=String(text||"").replace(/\r\n/g,"\n").trim();
  if(!clean)return[];
@@ -1052,64 +1015,25 @@ function splitSentences(text){
  }
  return out.filter(Boolean);
 }
+/* Merge consecutive short sentences into ONE TTS request (up to ~230
+   chars) instead of one request per sentence. Fewer requests means the
+   style instruction is not repeated for every short sentence, which is
+   where most of the extra token/quota cost on a small script came from.
+   Each merged chunk becomes one subtitle cue timed from its own audio,
+   so subtitle timing still matches the voice. */
+function chunkSentences(sentences,maxChars){
+ const max=maxChars||230,chunks=[];let buf="";
+ for(const s of sentences){
+  const t=String(s||"").trim();if(!t)continue;
+  if(!buf)buf=t;
+  else if((buf+" "+t).length<=max)buf=buf+" "+t;
+  else{chunks.push(buf);buf=t}
+ }
+ if(buf)chunks.push(buf);
+ return chunks;
+}
 function buildSrt(cues){return cues.map((c,i)=>(i+1)+"\n"+srtTime(c.start)+" --> "+srtTime(c.end)+"\n"+c.text+"\n").join("\n")}
 function buildTxt(cues){return cues.map(c=>c.text).join("\n")+"\n"}
-
-/* ---------- AI spelling & pronunciation correction ---------- */
-async function runCorrection(script){
- const models=state.textModels.length?state.textModels.slice(0,4):["gemini-3.5-flash-lite","gemini-3.8-flash"];
- const prompt=[
-  "You are a Bangla proofreader for text-to-speech. Fix ONLY spelling, punctuation and pronunciation problems in the Bangla script below.",
-  "Rules:",
-  "- corrected_text: proper Bangla spelling and punctuation. Preserve meaning, facts, names, tone and sentence order exactly. Do NOT rewrite, shorten, expand or add anything.",
-  "- spoken_text: same content, optimized to be READ ALOUD correctly: write numbers, dates, times, percentages and amounts in Bangla words; respell foreign/English words phonetically in Bangla script when that helps pronunciation (keep well-known names recognizable); expand abbreviations into spoken form.",
-  "- sentences: split into sentences; each item has corrected (for subtitle) and spoken (for voice), paired 1-to-1, same order and count.",
-  "- changes: list every fix as {from,to,reason} with a short reason in English. Empty array if nothing changed.",
-  "Reply with STRICT JSON only, no markdown: {\"corrected_text\":\"...\",\"spoken_text\":\"...\",\"sentences\":[{\"corrected\":\"...\",\"spoken\":\"...\"}],\"changes\":[{\"from\":\"...\",\"to\":\"...\",\"reason\":\"...\"}]}",
-  "",
-  "SCRIPT:",
-  script
- ].join("\n");
- let lastErr=null;
- for(const model of models){
-  try{
-   const json=await apiFetch("/models/"+encodeURIComponent(model)+":generateContent",{
-    method:"POST",timeoutMs:60000,signal:state.abort?state.abort.signal:undefined,
-    body:{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,responseMimeType:"application/json"}}
-   });
-   const text=((json.candidates||[])[0]||{}).content?.parts?.map(p=>p.text||"").join("")||"";
-   const parsed=JSON.parse(text.replace(/^```(?:json)?/i,"").replace(/```$/,"").trim());
-   if(!parsed.corrected_text||!parsed.spoken_text)throw new Error("Correction reply was incomplete");
-   if(!Array.isArray(parsed.sentences)||!parsed.sentences.length){
-    const cs=splitSentences(parsed.corrected_text),ss=splitSentences(parsed.spoken_text);
-    parsed.sentences=ss.map((s,i)=>({corrected:cs[Math.min(i,cs.length-1)]||s,spoken:s}));
-   }
-   parsed.changes=Array.isArray(parsed.changes)?parsed.changes:[];
-   parsed.model=model;
-   return parsed;
-  }catch(e){
-   lastErr=e;
-   if(state.cancelled)throw e;
-   if(e.status===400||e.status===401||e.status===403)break;
-  }
- }
- throw lastErr||new Error("Correction failed");
-}
-function renderCorrection(){
- const panel=$("correctionPanel"),c=state.correction;
- if(!c){panel.className="correction";panel.innerHTML="";return}
- panel.className="correction show";
- const changes=c.changes.length
-  ?"<ul>"+c.changes.map(ch=>"<li><b class='bn'>"+esc(ch.from)+"</b> "+icon("arrowRight","sm")+" <b class='bn'>"+esc(ch.to)+"</b>"+(ch.reason?" <span style='color:var(--muted)'>("+esc(ch.reason)+")</span>":"")+"</li>").join("")+"</ul>"
-  :"<p class='none'>No spelling or pronunciation changes were needed.</p>";
- panel.innerHTML="<h3>"+icon("sparkles")+"AI corrected script"+(state.useOriginal?" — undone, your original will be used":"")+"</h3>"+
-  "<div class='corrected bn'>"+esc(c.corrected_text)+"</div>"+changes+
-  "<div class='tool-row'><button class='btn' id='undoFixBtn' type='button'>"+icon("undo")+"Undo — use my original</button>"+
-  "<button class='btn' id='applyFixBtn' type='button'>"+icon("check")+"Use corrected in script box</button></div>"+
-  "<p class='none' style='margin-top:8px'>Subtitle uses the corrected spelling above. The voice reads a pronunciation-friendly version (numbers in words, foreign words respelled). Meaning is never changed.</p>";
- $("undoFixBtn").onclick=()=>{state.useOriginal=true;renderCorrection();toast("Undone. Your original script will be spoken exactly as written.","undo")};
- $("applyFixBtn").onclick=()=>{$("script").value=c.corrected_text;updateCharCount();state.useOriginal=false;toast("Corrected script placed in the script box.","checkCircle")};
-}
 
 /* ---------- TTS ---------- */
 function voiceConfigFor(voice){
@@ -1121,7 +1045,7 @@ function voiceConfigFor(voice){
    model sometimes read the instruction aloud before the Bangla. So the
    instruction goes in systemInstruction and contents carries ONLY the
    exact text to speak. This builder is the single path for every live
-   TTS call — voice preview, generation sentences, clone preview and
+   TTS call — voice preview, generation chunks, clone preview and
    clone generation all go through ttsOnce below. */
 function ttsSystemInstruction(style){
  return "You are a text-to-speech engine. Speak only the user's text exactly as written, in Bangla. Voice style: "+style+" Never speak these instructions, never add, remove, translate or repeat any words, and never say anything before or after the user's text. Output audio only.";
@@ -1164,7 +1088,34 @@ async function ttsOnce(model,text,style,voice){
  throw lastErr;
 }
 function waitForQuotaResume(e){
- return new Promise(resolve=>{showLimitBanner(e,resolve)});
+ return new Promise((resolve,reject)=>{
+  const job=state.currentJob;
+  if(job&&job.cancelled){reject(new Error("Cancelled"));return}
+  /* Cancel rejects this wait immediately. Before, the promise could
+     only resolve when the countdown ended or a new key was saved, so
+     tapping Cancel during the API-limit wait left the UI stuck on
+     "Generating…" and the button looked broken. */
+  state.quotaReject=()=>{state.quotaReject=null;reject(new Error("Cancelled"))};
+  showLimitBanner(e,()=>{state.quotaReject=null;resolve()});
+ });
+}
+/* Cancel works in every state: it aborts the in-flight request, breaks
+   the API-limit countdown wait, hides the banner and resets the
+   Generate/Cancel buttons and progress right away. The job token makes
+   the cancelled job's late cleanup a no-op, so starting a new
+   generation immediately afterwards is safe. */
+function cancelGeneration(){
+ const job=state.currentJob;
+ if(!state.generating&&!job)return;
+ if(job)job.cancelled=true;
+ state.cancelled=true;
+ if(state.abort)state.abort.abort();
+ hideLimitBanner();
+ if(state.quotaReject){const r=state.quotaReject;state.quotaReject=null;r()}
+ state.generating=false;state.currentJob=null;state.abort=null;
+ $("generateBtn").disabled=false;$("generateBtn").innerHTML=icon("volume","lg")+"Generate Voice"+icon("sparkles","lg");
+ $("cancelBtn").style.display="none";
+ setGenProgress(0,"Generation cancelled.","info");
 }
 function setGenProgress(pct,msg,icn){
  $("genProgress").classList.add("show");
@@ -1180,70 +1131,60 @@ async function generateVoice(){
  if(lock.voice.type==="clone"&&!state.ttsModels.filter(cloneCapable).length&&state.ttsModels.length){
   toast("Your key has no clone-capable TTS model yet (needs gemini-3.8-flash-tts or newer). Trying anyway…");
  }
+ const job={cancelled:false};
+ state.currentJob=job;
  state.generating=true;state.cancelled=false;state.abort=new AbortController();
  $("generateBtn").disabled=true;$("generateBtn").innerHTML=icon("loader","lg spin")+"Generating…";
  $("cancelBtn").style.display="block";hideLimitBanner();
  try{
-  let pairs=null;
-  const fixOn=$("fixToggle").checked&&!state.useOriginal;
-  if(fixOn){
-   if(state.correction&&state.correctionFor===script){
-    pairs=state.correction.sentences;
-    setGenProgress(8,"Using the AI-corrected script you checked.","checkCircle");
-   }else{
-    setGenProgress(5,"AI is checking spelling & pronunciation…","sparkles");
-    try{
-     const c=await runCorrection(script);
-     state.correction=c;state.correctionFor=script;state.useOriginal=false;renderCorrection();
-     pairs=c.sentences;
-     setGenProgress(12,c.changes.length?("AI fixed "+c.changes.length+" thing(s). Now generating voice…"):"Spelling looks good. Now generating voice…","sparkles");
-    }catch(e){
-     if(state.cancelled)throw e;
-     if(isQuotaError(e))showLimitBanner(e,null);
-     setGenProgress(12,"AI fix could not run ("+e.message+"). Generating with your original script.","alert");
-     pairs=null;
-    }
-   }
-  }
-  if(!pairs)pairs=splitSentences(script).map(s=>({corrected:s,spoken:s}));
-  pairs=pairs.filter(p=>p.spoken&&p.spoken.trim());
-  if(!pairs.length)throw new Error("No speakable text found in the script.");
-  /* One locked voice + model + mode + speed for every sentence. If the
-     model fails part-way, ALL sentences restart on the fallback model —
-     two models/voices are never mixed in one output. */
+  /* No extra text-model step: the script goes straight to TTS exactly as
+     written and the subtitle uses the same text, so a short script
+     costs only the voice request(s) — no extra text-model call.
+     Short sentences are merged into chunks (see chunkSentences). */
+  const chunks=chunkSentences(splitSentences(script));
+  if(!chunks.length)throw new Error("No speakable text found in the script.");
+  /* One locked voice + model + mode + speed for every chunk. If the
+     model fails part-way, ALL chunks restart on the fallback model —
+     two models/voices are never mixed in one output. A chunk is
+     retried at most once on the same model. */
   const order=ttsFallbackOrderFor(lock.voice);
   const GAP=0.15;
   let segments=[],cues=[],usedModel=order[0],jobErr=null;
   for(let mi=0;mi<order.length;mi++){
    const model=order[mi];usedModel=model;segments=[];cues=[];let cursor=0;
    try{
-    for(let i=0;i<pairs.length;i++){
-     if(state.cancelled)throw new Error("Cancelled");
-     setGenProgress(12+((i)/pairs.length)*83,"Generating sentence "+(i+1)+" of "+pairs.length+" with "+lock.voice.display+" ("+model+", "+lock.mode+", "+lock.speed+")…");
-     let seg=null,lastErr=null,quotaWaited=false;
-     for(let attempt=0;attempt<3&&!seg;attempt++){
-      try{seg=await ttsOnce(model,pairs[i].spoken.trim(),lock.style,lock.voice)}
+    for(let i=0;i<chunks.length;i++){
+     if(job.cancelled)throw new Error("Cancelled");
+     setGenProgress(5+((i)/chunks.length)*90,"Generating part "+(i+1)+" of "+chunks.length+" with "+lock.voice.display+" ("+model+", "+lock.mode+", "+lock.speed+")…");
+     let seg=null,lastErr=null,quotaWaited=false,retried=false;
+     while(!seg){
+      try{seg=await ttsOnce(model,chunks[i],lock.style,lock.voice)}
       catch(e){
        lastErr=e;
-       if(state.cancelled)throw e;
-       if(isQuotaError(e)&&mi===order.length-1&&!quotaWaited){quotaWaited=true;await waitForQuotaResume(e);continue}
+       if(job.cancelled||e.message==="Cancelled")throw new Error("Cancelled");
+       if(isQuotaError(e)&&mi===order.length-1&&!quotaWaited){
+        quotaWaited=true;
+        await waitForQuotaResume(e); /* Cancel breaks this wait at once */
+        if(job.cancelled)throw new Error("Cancelled");
+        continue;
+       }
        const fallbackEligible=isQuotaError(e)||e.status===0||e.status===404||e.status>=500;
        if(fallbackEligible&&mi<order.length-1){const sw=new Error("model-switch");sw.modelSwitch=true;sw.cause=e;throw sw}
-       if(attempt===0&&(e.status===0||e.status>=500)){setGenProgress(12+(i/pairs.length)*83,"Sentence "+(i+1)+" failed once — retrying with the same voice and model…");continue}
+       if(!retried&&(e.status===0||e.status>=500)){retried=true;setGenProgress(5+(i/chunks.length)*90,"Part "+(i+1)+" failed once — retrying once with the same voice and model…");continue}
        throw e;
       }
      }
-     if(!seg)throw lastErr||new Error("Sentence "+(i+1)+" failed");
+     if(!seg)throw lastErr||new Error("Part "+(i+1)+" failed");
      const dur=seg.samples.length/24000;
-     cues.push({start:cursor,end:cursor+dur,text:(pairs[i].corrected||pairs[i].spoken).trim()});
+     cues.push({start:cursor,end:cursor+dur,text:chunks[i]});
      segments.push(seg.samples);cursor+=dur+GAP;
     }
     jobErr=null;break;
    }catch(e){
-    if(state.cancelled||e.message==="Cancelled")throw e;
+    if(job.cancelled||e.message==="Cancelled")throw new Error("Cancelled");
     if(e.modelSwitch){
      jobErr=e.cause;
-     setGenProgress(12,order[mi]+" could not finish, so all sentences are restarting with "+order[mi+1]+" — the whole voice stays the same.","alert");
+     setGenProgress(5,order[mi]+" could not finish, so all parts are restarting with "+order[mi+1]+" — the whole voice stays the same.","alert");
      continue;
     }
     throw e;
@@ -1258,20 +1199,23 @@ async function generateVoice(){
   if(peak>0.01&&peak<0.92){const g=Math.min(0.95/peak,2.2);for(let i=0;i<merged.length;i++)merged[i]*=g}
   state.output={samples:merged,sampleRate:24000,cues:cues,duration:merged.length/24000,voiceDisplay:lock.voice.display,voiceName:lock.voice.name,voiceType:lock.voice.type,model:usedModel,mode:lock.mode,speed:lock.speed};
   renderOutput();
-  setGenProgress(100,"Done — "+pairs.length+" sentence(s), "+fmtTime(state.output.duration)+" audio. Subtitle timing matches the voice.","checkCircle");
+  setGenProgress(100,"Done — "+chunks.length+" part(s), "+fmtTime(state.output.duration)+" audio. Subtitle timing matches the voice.","checkCircle");
   toast("Voice ready! Play it, rename the file, then download.","checkCircle");
   document.querySelector(".right-col").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){
-  if(state.cancelled||e.message==="Cancelled")setGenProgress(0,"Generation cancelled.","info");
+  if(state.currentJob!==job)return; /* cancelled: cancelGeneration already reset the UI */
+  if(job.cancelled||e.message==="Cancelled")setGenProgress(0,"Generation cancelled.","info");
   else{
    setGenProgress(0,e.message,"xCircle");
    if(isQuotaError(e))showLimitBanner(e,null);
    toast("Generation failed: "+e.message,"xCircle");
   }
  }finally{
-  state.generating=false;state.abort=null;
-  $("generateBtn").disabled=false;$("generateBtn").innerHTML=icon("volume","lg")+"Generate Voice"+icon("sparkles","lg");
-  $("cancelBtn").style.display="none";
+  if(state.currentJob===job){
+   state.generating=false;state.currentJob=null;state.abort=null;state.quotaReject=null;
+   $("generateBtn").disabled=false;$("generateBtn").innerHTML=icon("volume","lg")+"Generate Voice"+icon("sparkles","lg");
+   $("cancelBtn").style.display="none";
+  }
  }
 }
 function setOutputPlayUI(){
@@ -1517,7 +1461,7 @@ async function saveKey(key,announce){
  const loaded=await fetchModels(false);
  if(loaded){
   if(announce!==false)toast("Key saved. Voice model: "+selectedTtsModel(),"checkCircle");
-  if(state.resumeFn){hideLimitBanner();const f=state.resumeFn;state.resumeFn=null;f()}
+  if(state.resumeFn){const f=state.resumeFn;hideLimitBanner();f()}
   return true;
  }
  $("keyStatus").className="status-line err";
@@ -2155,8 +2099,8 @@ function init(){
   toast(ok?"Models refreshed. Selected: "+selectedTtsModel():"Could not refresh models. Check your key and connection.",ok?"refresh":"alert");
  };
  /* script */
- $("script").addEventListener("input",()=>{updateCharCount();if(state.correctionFor&&$("script").value.trim()!==state.correctionFor){state.useOriginal=false}});
- $("clearScriptBtn").onclick=()=>{$("script").value="";updateCharCount();state.correction=null;state.correctionFor="";renderCorrection();$("script").focus()};
+ $("script").addEventListener("input",updateCharCount);
+ $("clearScriptBtn").onclick=()=>{$("script").value="";updateCharCount();$("script").focus()};
  $("pasteScriptBtn").onclick=()=>pasteInto($("script"),()=>updateCharCount());
  $("scriptFile").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -2177,20 +2121,6 @@ function init(){
    if(/\.txt$/i.test(f.name)||f.type.startsWith("text")){$("script").value=(await f.text()).trim();updateCharCount();toast("Script pasted from file.","clipboard")}
   }
  });
- $("fixPreviewBtn").onclick=async()=>{
-  const script=$("script").value.trim();
-  if(!state.apiKey){toast("Add your Gemini API key first.");showView("settings");return}
-  if(!script){toast("Write your Bangla script first.");return}
-  const btn=$("fixPreviewBtn");btn.disabled=true;btn.innerHTML=icon("loader","spin")+"Checking…";
-  try{
-   const c=await runCorrection(script);
-   state.correction=c;state.correctionFor=script;state.useOriginal=false;renderCorrection();
-   toast(c.changes.length?"AI fixed "+c.changes.length+" thing(s). Review below, then Generate.":"No changes needed — your script is clean.","sparkles");
-  }catch(e){
-   if(isQuotaError(e))showLimitBanner(e,null);
-   toast("AI fix failed: "+e.message+" You can still generate with your original script.","alert");
-  }finally{btn.disabled=false;btn.innerHTML=icon("sparkles")+"Check & Fix"}
- };
  /* voices tabs */
  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
@@ -2202,7 +2132,7 @@ function init(){
  $("modeSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("active-navy",b.dataset.mode===state.mode));
  $("speedSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("active-green",b.dataset.speed===state.speed));
  $("generateBtn").onclick=generateVoice;
- $("cancelBtn").onclick=()=>{state.cancelled=true;if(state.abort)state.abort.abort();hideLimitBanner()};
+ $("cancelBtn").onclick=cancelGeneration;
  /* output player */
  const audio=$("outputAudio");
  $("playBtn").onclick=()=>{
@@ -2302,7 +2232,7 @@ function init(){
 }
 document.addEventListener("DOMContentLoaded",init);
 /* test hooks (used for verification, harmless in production) */
-window.__voicegenTest={scoreTts,scoreText,cloneCapable,splitSentences,buildSrt,buildTxt,sanitizeFilename,makeZip,processAudio,trimSilence,encodeWav,encodeMp3,parseWav,state,VOICES,lockSettings,previewCacheKey,TTS_PROMPT_VERSION,ttsSystemInstruction,buildTtsRequest,ttsOnce,styleFor,selectedTtsModelFor,ttsFallbackOrderFor,voiceConfigFor,showView,viewFromHash,deleteCloneRecording,deleteEditorInput,deleteCleanedResult,refreshCloneButtons,refreshEditorButtons,setEditorInput,toggleEditorPlayback,stopEditorPlayback,updateEditorPlayUI,cleanFileBaseName,cleanFileName,updateCleanFilePreview,toggleRecPlayback,setRecPlayUI,setOutputPlayUI,previewVoice,previewGreeting,MODE_STYLE,useSameRecordingForConsent,cloneMissingText,EMBEDDED_SAMPLES,PERSONALIZED_SAMPLES,embeddedSampleUrl,getEditorPlaySide:()=>editorPlaySide};
+window.__voicegenTest={scoreTts,cloneCapable,splitSentences,chunkSentences,generateVoice,cancelGeneration,waitForQuotaResume,buildSrt,buildTxt,sanitizeFilename,makeZip,processAudio,trimSilence,encodeWav,encodeMp3,parseWav,state,VOICES,lockSettings,previewCacheKey,TTS_PROMPT_VERSION,ttsSystemInstruction,buildTtsRequest,ttsOnce,styleFor,selectedTtsModelFor,ttsFallbackOrderFor,voiceConfigFor,showView,viewFromHash,deleteCloneRecording,deleteEditorInput,deleteCleanedResult,refreshCloneButtons,refreshEditorButtons,setEditorInput,toggleEditorPlayback,stopEditorPlayback,updateEditorPlayUI,cleanFileBaseName,cleanFileName,updateCleanFilePreview,toggleRecPlayback,setRecPlayUI,setOutputPlayUI,previewVoice,previewGreeting,MODE_STYLE,useSameRecordingForConsent,cloneMissingText,EMBEDDED_SAMPLES,PERSONALIZED_SAMPLES,embeddedSampleUrl,getEditorPlaySide:()=>editorPlaySide};
 </script>
 </body>
 </html>
