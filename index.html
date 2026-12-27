@@ -349,6 +349,7 @@ textarea.multi-prompt:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 
 .multi-voice-meta b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .multi-voice-meta span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .multi-voice-box .chev{color:#7d93a8;display:inline-flex;flex:none}
+.gen-voice-box .multi-voice-meta span.gen-voice-desc{white-space:normal;overflow:visible;text-overflow:clip;color:#3f5a72;line-height:1.45;margin-top:2px}
 .multi-picker{display:none;border:1.5px solid #bfe9d6;background:#f4fbf7;border-radius:12px;padding:12px;margin-top:10px}
 .multi-picker.open{display:block}
 .multi-picker .tabs{margin:0 0 10px}
@@ -411,16 +412,7 @@ textarea.multi-prompt:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 
      <h2><span class="num">2</span> Voice Character</h2>
      <span class="chip grey"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Bangla voices • Gemini TTS</span>
     </div>
-    <div class="tabs" role="tablist" aria-label="Voice filter">
-     <button class="tab active" data-tab="all" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>All</button>
-     <button class="tab" data-tab="male" type="button">Male</button>
-     <button class="tab" data-tab="female" type="button">Female</button>
-     <button class="tab" data-tab="clone" type="button"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Clone</button>
-    </div>
-    <div class="voice-grid" id="voiceGrid"></div>
-    <div class="preview-note"><b>Voice samples play instantly in every mode.</b> Built-in samples are already saved on this site, so tapping play starts right away whatever mode and speed you have selected — no API key and no quota needed. Mode and speed apply to the voice you generate, so pick them freely and the sample still plays. Only clone voice previews are generated live by Gemini with your API key; the first live play takes a few seconds and uses a small amount of quota, and replaying the same live settings is instant from this browser.</div>
-    <p class="preview-status" id="previewStatus" role="status" aria-live="polite"></p>
-    <p class="sub" style="margin-top:10px">Selected voice: <b id="selectedVoiceName">Kore</b></p>
+    <div id="genVoiceBox"></div>
    </section>
 
    <!-- MODE & SPEED -->
@@ -823,7 +815,7 @@ const SPEED_STYLE={
 
 const state={
  apiKey:"",models:[],ttsModels:[],autoModel:true,manualModel:"",
- tab:"all",selectedVoice:{type:"prebuilt",name:"Kore",display:"Kore"},
+ tab:"all",voicePickerOpen:false,selectedVoice:{type:"prebuilt",name:"Kore",display:"Kore"},
  mode:"Normal",speed:"Normal",audioFmt:"mp3",subFmt:"srt",cleanFmt:"wav",
  clones:[],
  output:null,generating:false,cancelled:false,abort:null,resumeFn:null,limitTimer:null,currentJob:null,quotaReject:null,
@@ -1856,9 +1848,71 @@ function initMulti(){
  };
 }
 
-/* ---------- Voice cards ---------- */
+/* ---------- Generate voice selection box ----------
+   Same full-width voice selection box as the Multiple page (same
+   classes and look): avatar, selected voice name, Male/Female (or
+   My Clone), description, preview play button and chevron. Tapping
+   the box opens the voice picker (All / Male / Female / My Clone)
+   with the same voice cards and instant previews; picking a voice
+   closes the picker and drives preview + generation exactly as the
+   old grid did. */
 function renderVoices(){
- const grid=$("voiceGrid");grid.innerHTML="";
+ const wrap=$("genVoiceBox");if(!wrap)return;
+ /* a deleted clone falls back to the default built-in voice */
+ if(state.selectedVoice.type==="clone"&&!state.clones.some(cl=>cl.id===state.selectedVoice.name))
+  state.selectedVoice={type:"prebuilt",name:"Kore",display:"Kore"};
+ const sel=state.selectedVoice;
+ const meta=multiVoiceMeta(sel);
+ const desc=sel.type==="clone"?"Your own voice — best for your channel & personal videos":
+  ((VOICES.find(v=>v.name===sel.name)||{}).desc||"");
+ const pickerOpen=!!state.voicePickerOpen;
+ const selPlaying=activePreviewVoice&&activePreviewVoice.type===sel.type&&activePreviewVoice.name===sel.name&&!state.previewAudio.paused;
+ wrap.innerHTML=
+  "<div class='multi-voice-box gen-voice-box'>"+
+   "<button type='button' class='multi-voice-main' data-gen-voicebox aria-expanded='"+(pickerOpen?"true":"false")+"' aria-controls='genVoicePicker' aria-label='Select voice'>"+
+    "<span class='avatar' style='background:"+meta.color+"'>"+esc(meta.avatar)+"</span>"+
+    "<span class='multi-voice-meta'><b>"+esc(meta.title)+"</b><span>"+esc(meta.sub)+"</span>"+
+    (desc?"<span class='gen-voice-desc'>"+esc(desc)+"</span>":"")+"</span>"+
+    "<span class='chev'>"+icon("chevronDown")+"</span>"+
+   "</button>"+
+   "<button type='button' class='preview-btn"+(selPlaying?" playing":"")+"' data-gen-preview aria-label='Preview "+esc(meta.title)+"' title='Play preview'>"+icon(selPlaying?"pause":"play")+"</button>"+
+  "</div>"+
+  (pickerOpen?"<div class='multi-picker open' id='genVoicePicker' data-gen-picker></div>":"");
+ wrap.querySelector("[data-gen-voicebox]").onclick=()=>{
+  state.voicePickerOpen=!pickerOpen;
+  renderVoices();
+ };
+ wrap.querySelector("[data-gen-preview]").onclick=e=>{
+  previewVoice({type:sel.type,name:sel.name,display:sel.display},e.currentTarget);
+ };
+ if(pickerOpen)renderGenVoicePicker(wrap.querySelector("[data-gen-picker]"));
+ if(activePreviewVoice){
+  /* reclaim the preview button after re-render: the box button when
+     the selected voice is previewing, else its card in the picker.
+     A Multiple-page preview button must keep its own icon. */
+  let fresh=null;
+  if(activePreviewVoice.type===sel.type&&activePreviewVoice.name===sel.name)
+   fresh=wrap.querySelector("[data-gen-preview]");
+  if(!fresh){
+   const q=activePreviewVoice.type==="clone"?"[data-preview-clone='"+CSS.escape(activePreviewVoice.name)+"']":"[data-preview='"+CSS.escape(activePreviewVoice.name)+"']";
+   fresh=wrap.querySelector(q);
+  }
+  if(fresh&&(!activePreviewBtn||!document.contains(activePreviewBtn)||wrap.contains(activePreviewBtn))){activePreviewBtn=fresh;syncPreviewBtnUI()}
+ }
+}
+function renderGenVoicePicker(panel){
+ panel.innerHTML="";
+ const tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Voice filter");
+ [["all","All"],["male","Male"],["female","Female"],["clone","My Clone"]].forEach(([id,label])=>{
+  const b=document.createElement("button");b.type="button";
+  b.className="tab"+(state.tab===id?" active":"");
+  b.dataset.tab=id;
+  b.innerHTML=(id==="all"?icon("users","sm"):id==="clone"?icon("user","sm"):"")+label;
+  b.onclick=()=>{state.tab=id;renderVoices()};
+  tabs.appendChild(b);
+ });
+ panel.appendChild(tabs);
+ const grid=document.createElement("div");grid.className="voice-grid";
  const showPrebuilt=state.tab!=="clone";
  const showClones=state.tab==="clone"||state.tab==="all";
  if(showClones){
@@ -1899,17 +1953,10 @@ function renderVoices(){
  cta.innerHTML="<span class='plus'>"+icon("plus")+"</span><span class='voice-meta'><b>Create My Clone</b><span>Record or upload your voice</span><span class='voice-desc'>Best for using your own voice in every video</span></span>";
  cta.onclick=()=>showView("clone");
  grid.appendChild(cta);
- $("selectedVoiceName").textContent=state.selectedVoice.display+(state.selectedVoice.type==="clone"?" (My Clone)":"");
- if(activePreviewVoice){
-  const sel=activePreviewVoice.type==="clone"?"[data-preview-clone='"+CSS.escape(activePreviewVoice.name)+"']":"[data-preview='"+CSS.escape(activePreviewVoice.name)+"']";
-  const fresh=grid.querySelector(sel);
-  /* only reclaim the preview button if it lives in this grid (or is
-     gone) — a Multiple-page preview button must keep its own icon */
-  if(fresh&&(!activePreviewBtn||!document.contains(activePreviewBtn)||grid.contains(activePreviewBtn))){activePreviewBtn=fresh;syncPreviewBtnUI()}
- }
+ panel.appendChild(grid);
 }
 function selectVoice(v){
- state.selectedVoice=v;renderVoices();renderModelUI();
+ state.selectedVoice=v;state.voicePickerOpen=false;renderVoices();renderModelUI();
  toast(v.display+" selected"+(v.type==="clone"?" — clone-capable model will be used automatically.":"."),"volume");
 }
 function setPreviewStatus(html){
@@ -2410,7 +2457,7 @@ function renderCloneList(){
  list.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
   const cl=state.clones.find(c=>c.id===b.dataset.use);
   selectVoice({type:"clone",name:cl.id,display:cl.name});
-  document.querySelector("[data-tab='clone']").click();
+  state.tab="clone";renderVoices();
   showView("generate");
  });
  list.querySelectorAll("[data-test]").forEach(b=>b.onclick=()=>{
@@ -2467,7 +2514,7 @@ async function createClone(){
   const clone={id:id,name:name,created:new Date().toLocaleDateString()};
   state.clones.unshift(clone);saveClones();renderCloneList();
   selectVoice({type:"clone",name:id,display:name});
-  document.querySelector("[data-tab='clone']").click();
+  state.tab="clone";renderVoices();
   st.className="status-line ok";
   st.innerHTML=icon("checkCircle","sm")+"Clone created and selected. Go to the Generate page, write a script and tap Generate Voice to hear yourself. Google keeps it about 1 year from last use.";
   toast("Your voice clone is ready!","sparkles");
@@ -2635,7 +2682,7 @@ function resetSettingsToDefaults(){
  $("autoModelToggle").checked=true;
  const mm=$("manualModelSelect");mm.value="";mm.disabled=true;
  const seek=$("seekBar");seek.value=0;seek.disabled=true;seek.style.setProperty("--fill","0%");
- document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="all"));
+ state.tab="all";state.voicePickerOpen=false;if($("genVoiceBox"))renderVoices();
  segRestore("modeSeg","mode","Normal","active-navy");
  segRestore("speedSeg","speed","Normal","active-green");
  segRestore("audioFmtSeg","fmt","mp3","active");
@@ -2747,11 +2794,7 @@ function init(){
    if(/\.txt$/i.test(f.name)||f.type.startsWith("text")){$("script").value=(await f.text()).trim();updateCharCount();toast("Script pasted from file.","clipboard")}
   }
  });
- /* voices tabs */
- document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  t.classList.add("active");state.tab=t.dataset.tab;renderVoices();
- });
+ /* voice picker tabs are wired inside renderVoices() */
  segWire("modeSeg","mode","active-navy",v=>{state.mode=v});
  segWire("speedSeg","speed","active-green",v=>{state.speed=v});
  /* mode/speed chips were reset to Normal by resetSettingsToDefaults() above */
